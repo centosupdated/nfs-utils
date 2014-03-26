@@ -1,14 +1,14 @@
 Summary: NFS utilities and supporting clients and daemons for the kernel NFS server
 Name: nfs-utils
 URL: http://sourceforge.net/projects/nfs
-Version: 1.2.9
-Release: 0.3%{?dist}
+Version: 1.3.0
+Release: 0%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
 %define all_32bit_archs i386 i486 i586 i686 athlon ppc sparcv9
 
-Source0: http://sourceforge.net/projects/nfs/files/nfs-utils/%{version}/%{name}-%{version}.tar.bz2
+Source0: https://www.kernel.org/pub/linux/utils/nfs-utils/%{version}/%{name}-%{version}.tar.xz
 
 Source9: id_resolver.conf
 Source10: nfs.sysconfig
@@ -33,11 +33,7 @@ Source21: proc-fs-nfsd.mount
 
 Source50: nfs-lock.preconfig
 Source51: nfs-server.preconfig
-Source52: nfs-server.postconfig
-%define nfs_configs %{SOURCE50} %{SOURCE51} %{SOURCE52} 
-
-Patch001: nfs-utils-1.2.9-mount-error.patch
-Patch002: nfs-utils-1.2.9-gssd-nokeytab.patch
+%define nfs_configs %{SOURCE50} %{SOURCE51}
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -94,9 +90,6 @@ This package also contains the mount.nfs and umount.nfs program.
 
 %prep
 %setup -q
-
-%patch001 -p1
-%patch002 -p1
 
 %patch100 -p1
 %patch101 -p1
@@ -218,16 +211,12 @@ if [ $1 -eq 1 ]; then
 	/bin/systemctl enable nfs.target >/dev/null 2>&1 || :
 	/bin/systemctl enable nfs-lock.service >/dev/null 2>&1 || : 
 	/bin/systemctl start nfs-lock.service >/dev/null 2>&1 || :
-	/bin/systemctl enable nfs-secure.service >/dev/null 2>&1 || : 
-	/bin/systemctl start nfs-secure.service >/dev/null 2>&1 || :
 else
 	# Package upgrade
 	/bin/systemctl reenable nfs.target >/dev/null 2>&1 || :
 	if /bin/systemctl --quiet is-enabled nfs-lock.service ; then
 		/bin/systemctl reenable nfs-lock.service >/dev/null 2>&1 || :
 	fi
-	/bin/systemctl enable nfs-secure.service >/dev/null 2>&1 || : 
-	/bin/systemctl start nfs-secure.service >/dev/null 2>&1 || :
 fi
 # Make sure statd used the correct uid/gid.
 chown -R rpcuser:rpcuser /var/lib/nfs/statd
@@ -254,6 +243,10 @@ if [ $1 -ge 1 ]; then
 	done
 fi
 /bin/systemctl --system daemon-reload >/dev/null 2>&1 || :
+
+%triggerun -- nfs-utils < 1:1.2.9-0.5
+/bin/systemctl stop nfs-secure.service >/dev/null 2>&1 || :
+/bin/systemctl disable nfs-secure.service >/dev/null 2>&1 || :
 
 %triggerun -- nfs-utils < 1:1.2.4-2
 /bin/systemctl enable nfs-lock.service >/dev/null 2>&1 || :
@@ -315,11 +308,47 @@ fi
 /sbin/umount.nfs4
 
 %changelog
+* Wed Mar 26 2014 Steve Dickson <steved@redhat.com> 1.3.0-0.0
+- Updated to latest upstream release: nfs-utils-1-3-0
+  - mount.nfs: Fix fallback from tcp to udp (bz 984901)
+  - nfsidmap: Keys need to be invalidated instead of revoked (bz 1080505)
+- Removed RDMA_PORT stub from /etc/sysconfig/nfs (bz 1078792)
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1:1.2.9-4
+- Mass rebuild 2014-01-24
+
+* Thu Jan 23 2014 Steve Dickson <steved@redhat.com> 1.2.9-3.1
+- gssd: set $HOME to prevent recursion when home dirs are on kerberized NFS mount (bz 1056658)
+
+* Mon Jan 20 2014 Steve Dickson <steved@redhat.com> 1.2.9-3.0
+- Updated to the latest upstream RC release nfs-utils-1.2.10-rc3
+  - exportfs: Exit with correct value when an error occurs (bz 1053933)
+  - mount.nfs: Removed supported flag from usage string (bz 1000989)
+  - gssd: Improve first attempt at acquiring GSS credentials (bz 1053877)
+  - rpc.idmapd: Remove no longer supported flags from man page (bz 1003513)
+  - rpc.statd: Allow usage messages to be displayed when statd is running. (bz 1037044)
+
+* Wed Jan  8 2014 Steve Dickson <steved@redhat.com> 1.2.9-2.1
+- exportfs: Remove a buffer overlow (bz 1008384)
+- nfs-server: Added an Also cause (bz 1050161)
+
+* Wed Jan  8 2014 Steve Dickson <steved@redhat.com> 1.2.9-2.0
+- Updated to the latest upstream RC release nfs-utils-1.2.10-rc2
+  - mount.nfs: Eliminated long delays during mount (bz 1031643)
+  - exportfs: Corrected erroneously error messages (bz 1049589)
+
+* Tue Jan  7 2014 Steve Dickson <steved@redhat.com> 1.2.9-0.5
+- Reverted patch for bz1029573. The kernel can now detect 
+  when rpc.gssd is or is not running (bz1031197)
+- gssd: always reply to rpc-pipe requests from kernel. (bz1031197)
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 1:1.2.9-0.4
+- Mass rebuild 2013-12-27
+
 * Tue Nov 12 2013 Steve Dickson <steved@redhat.com> 1.2.9-0.3
 - The patch for bz 1029573 had a zero length due a typo (bz 1029573)
 
 * Tue Nov 12 2013 Steve Dickson <steved@redhat.com> 1.2.9-0.2 
-- gssd, is started by default to fix a 15sec kernel hang (bz 1029573)
 - gssd will return immediately when a keytab is not readable (bz 1029573)
 
 * Thu Nov 7 2013 Steve Dickson <steved@redhat.com> 1.2.9-0.1
