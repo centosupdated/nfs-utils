@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://sourceforge.net/projects/nfs
 Version: 1.3.0
-Release: 0%{?dist}
+Release: 0.8%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -10,30 +10,31 @@ Epoch: 1
 
 Source0: https://www.kernel.org/pub/linux/utils/nfs-utils/%{version}/%{name}-%{version}.tar.xz
 
-Source9: id_resolver.conf
-Source10: nfs.sysconfig
-Source11: nfs-lock.service
-Source12: nfs-secure.service
-Source13: nfs-secure-server.service
-Source14: nfs-server.service
-Source15: nfs-blkmap.service
-Source16: nfs-rquotad.service
-Source17: nfs-mountd.service
-Source18: nfs-idmap.service
-Source19: nfs.target
-%define nfs_services %{SOURCE11} %{SOURCE12} %{SOURCE13} %{SOURCE14} %{SOURCE15} %{SOURCE16} %{SOURCE17} %{SOURCE18} %{SOURCE19}
-# 
-# Services that need to be restarted.
-#
-%define nfs_start_services %{SOURCE11} %{SOURCE12} %{SOURCE13} %{SOURCE14} %{SOURCE15} %{SOURCE18} %{SOURCE19}
- 
-Source20: var-lib-nfs-rpc_pipefs.mount
-Source21: proc-fs-nfsd.mount
-%define nfs_automounts %{SOURCE20} %{SOURCE21}
+Source1: id_resolver.conf
+Source2: nfs.sysconfig
+Source3: nfs-utils_env.sh
 
-Source50: nfs-lock.preconfig
-Source51: nfs-server.preconfig
-%define nfs_configs %{SOURCE50} %{SOURCE51}
+#
+# RHEL7.1
+#
+Patch001: nfs-utils-1.3.0-rpcgssd-timeout.patch
+Patch002: nfs-utils-1.3.0-statd-callback.patch
+Patch003: nfs-utils-1.3.0-mountd-start-statd-path.patch
+Patch004: nfs-utils-1.3.0-rpcgssd-noerror-message.patch
+Patch005: nfs-utils-1.3.0-rpcgssd-acceptor.patch
+Patch006: nfs-utils-1.3.0-exportfs-NULL-pointer-test.patch
+Patch007: nfs-utils-1.3.0-rpcgssd-errno-typo.patch
+Patch008: nfs-utils-1.3.0-nfsiostat-output.patch
+Patch009: nfs-utils-1.3.0-nfsclient-after.patch
+Patch010: nfs-utils-1.3.0-startstatd-systemd.patch
+Patch011: nfs-utils-1.3.0-gssproxy.patch
+Patch012: nfs-utils-1.3.0-systemd-args.patch
+Patch013: nfs-utils-1.3.0-libmount-umount-verbose.patch
+Patch014: nfs-utils-1.3.0-mountd-dos.patch
+Patch015: nfs-utils-1.3.0-exportfs-ipv6-arg.patch
+Patch016: nfs-utils-1.3.0-exportfs-noreaddirplus.patch
+Patch017: nfs-utils-1.3.0-systemd-idmapd.patch
+Patch018: nfs-utils-1.3.0-systemd-ha-nonotify.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -74,7 +75,9 @@ Requires: libtirpc >= 0.2.3-1 libblkid libcap libmount
 Requires(post): systemd-units
 Requires(preun): systemd-units
 Requires(postun): systemd-units
-Conflicts: gssproxy < 0.3.0-0
+
+Requires: gssproxy >= 0.3.0-0
+Conflicts: gssproxy < 0.3.0-10
 
 %description
 The nfs-utils package provides a daemon for the kernel NFS server and
@@ -90,6 +93,42 @@ This package also contains the mount.nfs and umount.nfs program.
 
 %prep
 %setup -q
+
+# 1009528 - have a configurable connection timeout for the rpcgssd service
+%patch001 -p1
+# 1108105 - "Adding callback on sm_notify" into nfs-utils on RHEL7
+%patch002 -p1
+# 1116794 - wrong PATH in /usr/sbin/start-statd
+%patch003 -p1
+# 1117384 - rpc.gssd always start fail, and no enough log/message to user
+%patch004 -p1
+# 1088011 - kerberized NFSv4.0 backchannel requests aren't authenticated properly by client
+%patch005 -p1
+# 1083018 - code defect support/export/hostname.c: host_pton() NULL pointer...
+%patch006 -p1
+# 1082480 - [gssd] code defects in get_servername()....
+%patch007 -p1
+# 1109864 - Man pages are not explaining the output of nfsiostat
+%patch008 -p1
+# 1144440 - Upgrade to latest upstream systemd scripts
+%patch009 -p1
+%patch010 -p1
+# 1082746 - remove support for rpc.svcgssd
+%patch011 -p1
+# 170364 - Typos in nfs-utils sysconfig files and associated script
+%patch012 -p1
+# 923582 - umount -vvv not working 
+%patch013 -p1
+# 1163891 - rpc.mountd can be blocked by a bad client
+%patch014 -p1
+#  1161490 - [exportfs] when export [$IPv6]:$expdir always random fail
+%patch015 -p1
+# 1161458 - nfs-utils patch for Readdirplus / disable readdirplus
+%patch016 -p1
+# 1159234 - ocf:heartbeat:nfsserver does not umount /var/lib/nfs on shared disk
+%patch017 -p1
+# 1182692 - disable sm-notify on 'systemctl start nfs-server' no longer works
+%patch018 -p1
 
 %patch100 -p1
 %patch101 -p1
@@ -108,9 +147,11 @@ PIE="-fpie"
 %endif
 export PIE
 
+RELRO="-Wl,-z,relro,-z,now"
+
 sh -x autogen.sh
 
-CFLAGS="`echo $RPM_OPT_FLAGS $ARCH_OPT_FLAGS $PIE -D_FILE_OFFSET_BITS=64`"
+CFLAGS="`echo $RPM_OPT_FLAGS $ARCH_OPT_FLAGS $PIE $RELRO -D_FILE_OFFSET_BITS=64`"
 %configure \
     CFLAGS="$CFLAGS" \
     CPPFLAGS="$DEFINES" \
@@ -129,7 +170,6 @@ mkdir -p $RPM_BUILD_ROOT%/sbin
 mkdir -p $RPM_BUILD_ROOT%{_sbindir}
 mkdir -p $RPM_BUILD_ROOT%{_unitdir}
 mkdir -p $RPM_BUILD_ROOT%{_unitdir}/nfs.target.wants
-mkdir -p $RPM_BUILD_ROOT%{_libexecdir}/%{name}/scripts
 mkdir -p ${RPM_BUILD_ROOT}%{_mandir}/man8
 mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/sysconfig
 mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/request-key.d
@@ -137,26 +177,35 @@ mkdir -p $RPM_BUILD_ROOT/lib/modprobe.d/
 make DESTDIR=$RPM_BUILD_ROOT install
 install -s -m 755 tools/rpcdebug/rpcdebug $RPM_BUILD_ROOT%{_sbindir}
 install -m 644 utils/mount/nfsmount.conf  $RPM_BUILD_ROOT%{_sysconfdir}
-install -m 644 %{SOURCE9} $RPM_BUILD_ROOT%{_sysconfdir}/request-key.d
-install -m 644 %{SOURCE10} $RPM_BUILD_ROOT%{_sysconfdir}/sysconfig/nfs
+install -m 644 %{SOURCE1} $RPM_BUILD_ROOT%{_sysconfdir}/request-key.d
+install -m 644 %{SOURCE2} $RPM_BUILD_ROOT%{_sysconfdir}/sysconfig/nfs
 
-for service in %{nfs_services} ; do
-	install -m 644 $service $RPM_BUILD_ROOT%{_unitdir}
+for file in systemd/*.service  ; do
+	install -m 644 $file $RPM_BUILD_ROOT%{_unitdir}
 done
 
-for service in %{nfs_automounts} ; do
-	install -m 644 $service $RPM_BUILD_ROOT%{_unitdir}
-done
-for config in %{nfs_configs} ; do
-	install -m 755 $config $RPM_BUILD_ROOT%{_libexecdir}/%{name}/scripts
+for file in systemd/*.target  ; do
+	install -m 644 $file $RPM_BUILD_ROOT%{_unitdir}
 done
 
+for file in systemd/*.mount  ; do
+	install -m 644 $file $RPM_BUILD_ROOT%{_unitdir}
+done
+
+mkdir -p $RPM_BUILD_ROOT/run/sysconfig
+mkdir -p $RPM_BUILD_ROOT/usr/lib/systemd/scripts
+install -m 755 %{SOURCE3} $RPM_BUILD_ROOT/usr/lib/systemd/scripts/nfs-utils_env.sh
+
+#
+# For backwards compatablity 
+#
 cd $RPM_BUILD_ROOT%{_unitdir}
-ln -s nfs-idmap.service rpcidmapd.service
-ln -s nfs-lock.service nfslock.service
-ln -s nfs-secure-server.service rpcsvcgssd.service
-ln -s nfs-secure.service rpcgssd.service
 ln -s nfs-server.service nfs.service
+ln -s rpc-gssd.service nfs-secure.service
+ln -s rpc-svcgssd.service nfs-secure-server.service
+ln -s nfs-idmapd.service  nfs-idmap.service
+ln -s rpc-statd.service nfs-lock.service
+
 
 mkdir -p $RPM_BUILD_ROOT%{_sharedstatedir}/nfs/rpc_pipefs
 
@@ -206,27 +255,18 @@ else
 fi
 
 %post
-if [ $1 -eq 1 ]; then
-	# Package install,
-	/bin/systemctl enable nfs.target >/dev/null 2>&1 || :
-	/bin/systemctl enable nfs-lock.service >/dev/null 2>&1 || : 
-	/bin/systemctl start nfs-lock.service >/dev/null 2>&1 || :
-else
-	# Package upgrade
-	/bin/systemctl reenable nfs.target >/dev/null 2>&1 || :
-	if /bin/systemctl --quiet is-enabled nfs-lock.service ; then
-		/bin/systemctl reenable nfs-lock.service >/dev/null 2>&1 || :
-	fi
-fi
+%systemd_post nfs-client.target
+%systemd_post nfs-config
+%systemd_post nfs-server
+
 # Make sure statd used the correct uid/gid.
 chown -R rpcuser:rpcuser /var/lib/nfs/statd
 
 %preun
 if [ $1 -eq 0 ]; then
-	# Package removal, not upgrade
-	for service in %(sed 's!\S*/!!g' <<< '%{nfs_start_services}') ; do
-		%systemd_preun $service
-	done
+	%systemd_preun nfs-client.target
+	%systemd_preun nfs-server.server
+
     /usr/sbin/userdel rpcuser 2>/dev/null || :
     /usr/sbin/groupdel rpcuser 2>/dev/null || :
     /usr/sbin/userdel nfsnobody 2>/dev/null || :
@@ -236,12 +276,9 @@ if [ $1 -eq 0 ]; then
 fi
 
 %postun
-if [ $1 -ge 1 ]; then
-	# Package upgrade, not uninstall
-	for service in %(sed 's!\S*/!!g' <<< '%{nfs_start_services}') ; do
-		/bin/systemctl try-restart $service >/dev/null 2>&1 || :
-	done
-fi
+%systemd_postun_with_restart  nfs-client.target
+%systemd_postun_with_restart  nfs-server
+
 /bin/systemctl --system daemon-reload >/dev/null 2>&1 || :
 
 %triggerun -- nfs-utils < 1:1.2.9-0.5
@@ -250,15 +287,10 @@ fi
 
 %triggerun -- nfs-utils < 1:1.2.4-2
 /bin/systemctl enable nfs-lock.service >/dev/null 2>&1 || :
-if /sbin/chkconfig --level 3 nfs ; then
-	/bin/systemctl enable nfs-server.service >/dev/null 2>&1 || :
-fi
-if /sbin/chkconfig --level 3 rpcgssd ; then
-	/bin/systemctl enable nfs-secure.service >/dev/null 2>&1 || :
-fi
-if /sbin/chkconfig --level 3 rpcsvcgssd ; then
-	/bin/systemctl enable nfs-secure-server.service >/dev/null 2>&1 || :
-fi
+
+%triggerin -- nfs-utils < 1:1.3.0-0.2
+/bin/systemctl stop rpc-svcgssd  >/dev/null 2>&1 || :
+/bin/systemctl enable nfs-client.target  >/dev/null 2>&1 || :
 
 %files
 %defattr(-,root,root,-)
@@ -268,15 +300,13 @@ fi
 %dir %{_sharedstatedir}/nfs/v4recovery
 %dir %{_sharedstatedir}/nfs/rpc_pipefs
 %dir %{_sharedstatedir}/nfs
-%dir %{_libexecdir}/%{name}/scripts
-%dir %{_libexecdir}/%{name}
 %dir %attr(700,rpcuser,rpcuser) %{_sharedstatedir}/nfs/statd
 %dir %attr(700,rpcuser,rpcuser) %{_sharedstatedir}/nfs/statd/sm
 %dir %attr(700,rpcuser,rpcuser) %{_sharedstatedir}/nfs/statd/sm.bak
 %config(noreplace) %attr(644,rpcuser,rpcuser) %{_sharedstatedir}/nfs/state
-%config(noreplace) %{_sharedstatedir}/nfs/xtab
-%config(noreplace) %{_sharedstatedir}/nfs/etab
-%config(noreplace) %{_sharedstatedir}/nfs/rmtab
+%config(noreplace) %verify(not md5 size mtime) %{_sharedstatedir}/nfs/xtab
+%config(noreplace) %verify(not md5 size mtime) %{_sharedstatedir}/nfs/etab
+%config(noreplace) %verify(not md5 size mtime) %{_sharedstatedir}/nfs/rmtab
 %config(noreplace) %{_sysconfdir}/request-key.d/id_resolver.conf
 %doc linux-nfs/ChangeLog linux-nfs/KNOWNBUGS linux-nfs/NEW linux-nfs/README
 %doc linux-nfs/THANKS linux-nfs/TODO
@@ -300,7 +330,7 @@ fi
 %{_sbindir}/nfsdcltrack
 %{_mandir}/*/*
 %{_unitdir}/*
-%{_libexecdir}/%{name}/scripts/*
+%attr(755,root,root) /usr/lib/systemd/scripts/nfs-utils_env.sh
 
 %attr(4755,root,root)	/sbin/mount.nfs
 /sbin/mount.nfs4
@@ -308,6 +338,44 @@ fi
 /sbin/umount.nfs4
 
 %changelog
+* Fri Jan 23 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.8
+- Stop sm-notify from running in HA environments (bz 1182692)
+- Set the GSS_USE_PROXY variable in nfs-utils_env.sh (bz 1183821)
+
+* Thu Jan 15 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.7
+- rpc.idmapd now comes down with the nfs server (bz 1159234)
+
+* Wed Jan  7 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.6
+- Corrected argument names in the systemd scripts (bz 1170364)
+- Added RELRO check (bz 1092543)
+- Properly parse IPv6 literal strings with null termination (bz 1161490)
+- Added the 'nordirplus' export flag to disable v3 readdirplus (bz 1161458)
+
+* Fri Nov 14 2014 Steve Dickson <steved@redhat.com> 1.3.0-0.5
+- Fixed a mound DOS (bz 1163891)
+
+* Fri Oct 24 2014 Steve Dickson <steved@redhat.com> 1.3.0-0.4
+- Added verbosity back to umount (bz 923582)
+
+* Wed Oct 15 2014 Steve Dickson <steved@redhat.com> 1.3.0-0.3
+- Enable gssproxy in /etc/sysconf/nfs (bz 1082746)
+
+* Mon Sep 29 2014 Steve Dickson <steved@redhat.com> 1.3.0-0.2
+- Upgrade to latest upstream systemd scripts  (bz 1144440)
+- Taught start-statd to use systemd  (bz 1144440)
+- Repaced rpc.svcgssd with gssproxy (bz 1082746)
+
+* Fri Sep 19 2014 Steve Dickson <steved@redhat.com> 1.3.0-0.1
+- Added configurable timeout to rpc.gssd (bz 1009528)
+- Added callback to sm_notify (bz 1108105)
+- mountd: Fixed path in start-statd (bz 1116794)
+- rpc.gssd: Fixed silent error message (bz 1117384)
+- rpc.gssd: add the acceptor name to the info passed in downcall (bz 1088011)
+- nfs-utils.spec: fixed runtime configuration files (bz 1118177)
+- exportfs: fix test of NULL pointer in host_pton() (bz 1083018)
+- gssd: Fixed errno typo in get_servername() (bz 1082480)
+- nfsiostat: documented the output better (bz 1109864)
+
 * Wed Mar 26 2014 Steve Dickson <steved@redhat.com> 1.3.0-0.0
 - Updated to latest upstream release: nfs-utils-1-3-0
   - mount.nfs: Fix fallback from tcp to udp (bz 984901)
@@ -677,7 +745,7 @@ fi
 - Updated to the latest pseudo root release (rel10) which
   containts the upstream pseudo root release
 
-* Mon Jan 12 2010 Steve Dickson <steved@redhat.com> 1.2.1-9
+* Tue Jan 12 2010 Steve Dickson <steved@redhat.com> 1.2.1-9
 - Updated to latest upstream RC release: nfs-utils-1-2-2-rc5
 
 * Mon Jan  4 2010 Steve Dickson <steved@redhat.com> 1.2.1-8
@@ -1068,7 +1136,7 @@ fi
 - Added -o nordirplus mount option to disable READDIRPLUS (bz 240357)
 - Disabled the FSCache patch, for now... 
 
-* Wed May 10 2007 Steve Dickson <steved@redhat.com> 1.0.12-5
+* Thu May 10 2007 Steve Dickson <steved@redhat.com> 1.0.12-5
 - Fix mount.nfs4 to display correct error message (bz 227212)
 - Updated mountd and showmount reverse lookup flags (bz 220772)
 - Eliminate timeout on nfsd shutdowns (bz 222001)
@@ -1111,7 +1179,7 @@ fi
 * Wed Dec 13 2006 Steve Dickson <steved@redhat.com> 1.0.10-5
 - Stopped v4 umounts from ping rpc.mountd (bz 215553)
 
-* Wed Nov 28 2006 Steve Dickson <steved@redhat.com> 1.0.10-4
+* Tue Nov 28 2006 Steve Dickson <steved@redhat.com> 1.0.10-4
 - Doing a connect on UDP sockets causes the linux network
   stack to reject UDP patches from multi-home server with
   nic on the same subnet. (bz 212471)
@@ -1242,7 +1310,7 @@ fi
 - Updated libevent from 1.0b to 1.1a
 - Added libgssapi-0.4 and librpcsecgss-0.6 libs from CITI
 
-* Tue Sep  8 2005 Steve Dickson <SteveD@RedHat.com> 1.0.7-16
+* Thu Sep  8 2005 Steve Dickson <SteveD@RedHat.com> 1.0.7-16
 - Reworked the nfslock init script so if lockd is running
   it will be killed which is what the HA community needs. (bz 162446)
 - Stopped rpcidmapd.init from doing extra echoing when
@@ -1273,7 +1341,7 @@ fi
 * Wed Apr 13 2005 Steve Dickson <SteveD@RedHat.com> 1.0.7-6
 - Fixed misformated output from nfslock script (bz 154648)
 
-* Mon Mar 29 2005 Steve Dickson <SteveD@RedHat.com> 1.0.7-4
+* Tue Mar 29 2005 Steve Dickson <SteveD@RedHat.com> 1.0.7-4
 - Fixed a compile error on x86_64 machines in the gss code.
 - Updated the statd-notify-hostname.patch to eliminate 
   a segmentation fault in rpc.statd when an network 
@@ -1368,7 +1436,7 @@ fi
   by default, there only needs to be away of 
   turning them off.
 
-* Thu May 10 2004 <SteveD@RedHat.com>
+* Mon May 10 2004 <SteveD@RedHat.com>
 - Rebuilt
 
 * Thu Apr 15 2004 <SteveD@RedHat.com>
@@ -1443,7 +1511,7 @@ fi
 - Upgrated to 1.0.6
 - Commented out the acl path for fedora
 
-* Thu Aug  27 2003 Steve Dickson <SteveD@RedHat.com>
+* Wed Aug  27 2003 Steve Dickson <SteveD@RedHat.com>
 - Added the setting of lockd ports via sysclt interface
 - Removed queue setting code since its no longer needed
 
@@ -1453,7 +1521,7 @@ fi
 * Wed Jul 23 2003 Steve Dickson <SteveD@RedHat.com>
 - Commented out the acl patch (for now)
 
-* Wed Jul 21 2003 Steve Dickson <SteveD@RedHat.com>
+* Mon Jul 21 2003 Steve Dickson <SteveD@RedHat.com>
 - Upgrated to 1.0.5
 
 * Wed Jun 18 2003 Steve Dickson <SteveD@RedHat.com>
@@ -1542,7 +1610,7 @@ the mountd man page.
 - don't use rquotad from here now; quota package contains a version that 
   works with 2.4 (#33738)
 
-* Tue Mar 12 2001 Bob Matthews <bmatthews@redhat.com>
+* Mon Mar 12 2001 Bob Matthews <bmatthews@redhat.com>
 - Statd logs at LOG_DAEMON rather than LOG_LOCAL5
 - s/nfs/\$0/ where appropriate in init scripts
 
@@ -1568,7 +1636,7 @@ the mountd man page.
 - Fix incorrect file specifications in statd manpage.
 - Require gawk 'cause it's used in nfslock init script.
 
-* Thu Dec 13 2000 Bob Matthews <bmatthews@redhat.com>
+* Wed Dec 13 2000 Bob Matthews <bmatthews@redhat.com>
 - Require sed because it's used in nfs init script
 
 * Tue Dec 12 2000 Bob Matthews <bmatthews@redhat.com>
