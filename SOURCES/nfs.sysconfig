@@ -24,9 +24,19 @@ RPCNFSDARGS=""
 #
 # Optional arguments passed to rpc.mountd. See rpc.mountd(8)
 RPCMOUNTDOPTS=""
+# Port rpc.mountd should listen on.
+#MOUNTD_PORT=892
 #
 # Optional arguments passed to rpc.statd. See rpc.statd(8)
 STATDARG=""
+# Port rpc.statd should listen on.
+#STATD_PORT=662
+# Outgoing port statd should used. The default is port
+# is random
+#STATD_OUTGOING_PORT=2020
+# Specify callout program
+#STATD_HA_CALLOUT="/usr/local/bin/foo"
+#
 #
 # Optional arguments passed to sm-notify. See sm-notify(8)
 SMNOTIFYARGS=""

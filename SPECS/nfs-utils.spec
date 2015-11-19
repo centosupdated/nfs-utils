@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://sourceforge.net/projects/nfs
 Version: 1.3.0
-Release: 0.8%{?dist}
+Release: 0.21%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -35,6 +35,21 @@ Patch015: nfs-utils-1.3.0-exportfs-ipv6-arg.patch
 Patch016: nfs-utils-1.3.0-exportfs-noreaddirplus.patch
 Patch017: nfs-utils-1.3.0-systemd-idmapd.patch
 Patch018: nfs-utils-1.3.0-systemd-ha-nonotify.patch
+#
+# RHEL7.2
+#
+Patch019: nfs-utils-1.3.0-blkmapd-pnfs.patch
+Patch020: nfs-utils-1.3.0-mountstats-update.patch
+Patch021: nfs-utils-1.3.0-mountd-v4root-sec.patch
+Patch022: nfs-utils-1.3.0-systemd-idmapd-varlib.patch
+Patch023: nfs-utils-1.3.0-nfsdcltrack-v2schema.patch
+Patch024: nfs-utils-1.3.0-mountd-manpage-args.patch
+Patch025: nfs-utils-1.3.0-mountd-manpage-netconfig.patch
+Patch026: nfs-utils-1.3.0-systemd-rpcbind.patch
+Patch027: nfs-utils-1.3.0-blkmapd-loop.patch
+Patch028: nfs-utils-1.3.0-gssd-noclear-retval.patch
+Patch029: nfs-utils-1.3.0-gssd-tgt-flood.patch
+Patch030: nfs-utils-1.3.0-systemd-decouple.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -129,6 +144,30 @@ This package also contains the mount.nfs and umount.nfs program.
 %patch017 -p1
 # 1182692 - disable sm-notify on 'systemctl start nfs-server' no longer works
 %patch018 -p1
+# 1214821 - nfs-utils updates for block pnfs
+%patch019 -p1
+# 1215808 - Update mountstats command to the latest upstream version
+%patch020 -p1
+# 1187223 - rpc.mountd can set up pseudo exports without...
+%patch021 -p1
+# 1164064 - RHEL-7.1 regression fail: service nfs-idmapd start fail 
+%patch022 -p1
+# 1234598 - Early grace period expiry with NFSv4.1
+%patch023 -p1
+# 1003558 - In rpc.mountd man page -V -f -p -H and so on need and args 
+%patch024 -p1
+# 1196646 - man pages nfs/mount.fs should mention /etc/nfsmount.conf ...
+%patch025 -p1
+# 1171603 - Require rpcbind.service in nfs-server.service rather than ...
+%patch026 -p1
+# 237301 - blkmapd: Fix infinite loop when reading serial
+%patch027 -p1
+# 1087350 - [gssd] code defects in gssd_search_krb5_keytab()...
+%patch028 -p1
+# 1264999 - rpc.gssd fetches a TGT on every machine credential upcall
+%patch029 -p1
+# 1266993 - restarting rpbind also restart the the nfs server
+%patch030 -p1
 
 %patch100 -p1
 %patch101 -p1
@@ -202,9 +241,13 @@ install -m 755 %{SOURCE3} $RPM_BUILD_ROOT/usr/lib/systemd/scripts/nfs-utils_env.
 cd $RPM_BUILD_ROOT%{_unitdir}
 ln -s nfs-server.service nfs.service
 ln -s rpc-gssd.service nfs-secure.service
+ln -s rpc-gssd.service rpcgssd.service
 ln -s rpc-svcgssd.service nfs-secure-server.service
+ln -s rpc-svcgssd.service rpcsvcgssd.service
 ln -s nfs-idmapd.service  nfs-idmap.service
+ln -s nfs-idmapd.service  rpcidmapd.service
 ln -s rpc-statd.service nfs-lock.service
+ln -s rpc-statd.service nfslock.service
 
 
 mkdir -p $RPM_BUILD_ROOT%{_sharedstatedir}/nfs/rpc_pipefs
@@ -221,7 +264,6 @@ mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/exports.d
 rm -rf $RPM_BUILD_ROOT/*
 
 %pre
-
 # move files so the running service will have this applied as well
 for x in gssd svcgssd idmapd ; do
     if [ -f /var/lock/subsys/rpc.$x ]; then
@@ -229,9 +271,23 @@ for x in gssd svcgssd idmapd ; do
     fi
 done
 
-/usr/sbin/useradd -l -c "RPC Service User" -r \
-		-s /sbin/nologin -u 29 -d /var/lib/nfs rpcuser 2>/dev/null || :
-/usr/sbin/groupadd -g 29 rpcuser 2>/dev/null || :
+%define rpcuser_uid 29
+# Create rpcuser gid as long as it does not already exist
+cat /etc/group | cut -d':' -f 1 | grep --quiet rpcuser 2>/dev/null
+if [ "$?" -eq 1 ]; then
+    /usr/sbin/groupadd -g %{rpcuser_uid} rpcuser >/dev/null 2>&1 || :
+else
+    /usr/sbin/groupmod -g %{rpcuser_uid} rpcuser >/dev/null 2>&1 || :
+fi
+
+# Create rpcuser uid as long as it does not already exist.
+cat /etc/passwd | cut -d':' -f 1 | grep --quiet rpcuser 2>/dev/null
+if [ "$?" -eq 1 ]; then
+	/usr/sbin/useradd -l -c "RPC Service User" -r -g %{rpcuser_uid} \
+		-s /sbin/nologin -u %{rpcuser_uid} -d /var/lib/nfs rpcuser >/dev/null 2>&1 || :
+else
+	/usr/sbin/usermod -u %{rpcuser_uid} -g %{rpcuser_uid} rpcuser >/dev/null 2>&1 || :
+fi
 
 # Using the 16-bit value of -2 for the nfsnobody uid and gid
 %define nfsnobody_uid	65534
@@ -239,23 +295,27 @@ done
 # Create nfsnobody gid as long as it does not already exist
 cat /etc/group | cut -d':' -f 1 | grep --quiet nfsnobody 2>/dev/null
 if [ "$?" -eq 1 ]; then
-    /usr/sbin/groupadd -g %{nfsnobody_uid} nfsnobody 2>/dev/null || :
+    /usr/sbin/groupadd -g %{nfsnobody_uid} nfsnobody >/dev/null 2>&1 || :
 else
-    /usr/sbin/groupmod -g %{nfsnobody_uid} nfsnobody 2>/dev/null || :
+    /usr/sbin/groupmod -g %{nfsnobody_uid} nfsnobody >/dev/null 2>&1 || :
 fi
 
 # Create nfsnobody uid as long as it does not already exist.
 cat /etc/passwd | cut -d':' -f 1 | grep --quiet nfsnobody 2>/dev/null
 if [ "$?" -eq 1 ]; then
     /usr/sbin/useradd -l -c "Anonymous NFS User" -r -g %{nfsnobody_uid} \
-		-s /sbin/nologin -u %{nfsnobody_uid} -d /var/lib/nfs nfsnobody 2>/dev/null || :
+		-s /sbin/nologin -u %{nfsnobody_uid} -d /var/lib/nfs nfsnobody >/dev/null 2>&1 || :
 else
 
-   /usr/sbin/usermod -u %{nfsnobody_uid} -g %{nfsnobody_uid} nfsnobody 2>/dev/null || :
+   /usr/sbin/usermod -u %{nfsnobody_uid} -g %{nfsnobody_uid} nfsnobody >/dev/null 2>&1 || :
 fi
 
 %post
-%systemd_post nfs-client.target
+if [ $1 -eq 1 ] ; then
+	# Initial installation
+	/bin/systemctl enable nfs-client.target >/dev/null 2>&1 || :
+	/bin/systemctl restart nfs-config  >/dev/null 2>&1 || :
+fi
 %systemd_post nfs-config
 %systemd_post nfs-server
 
@@ -276,10 +336,11 @@ if [ $1 -eq 0 ]; then
 fi
 
 %postun
-%systemd_postun_with_restart  nfs-client.target
-%systemd_postun_with_restart  nfs-server
-
-/bin/systemctl --system daemon-reload >/dev/null 2>&1 || :
+if [ ! -f /etc/sysconfig/nfs-utils-disable-postun ]; then
+	%systemd_postun_with_restart  nfs-client.target
+	%systemd_postun_with_restart  nfs-server
+	/bin/systemctl --system daemon-reload >/dev/null 2>&1 || :
+fi
 
 %triggerun -- nfs-utils < 1:1.2.9-0.5
 /bin/systemctl stop nfs-secure.service >/dev/null 2>&1 || :
@@ -291,6 +352,13 @@ fi
 %triggerin -- nfs-utils < 1:1.3.0-0.2
 /bin/systemctl stop rpc-svcgssd  >/dev/null 2>&1 || :
 /bin/systemctl enable nfs-client.target  >/dev/null 2>&1 || :
+
+%triggerin -- nfs-utils > 1:1.3.0-0.1
+# reset configuration files and running daemons
+if [ $1 -eq 2 ] ; then
+	/bin/systemctl enable nfs-client.target >/dev/null 2>&1 || :
+	/bin/systemctl restart nfs-config  >/dev/null 2>&1 || :
+fi
 
 %files
 %defattr(-,root,root,-)
@@ -338,6 +406,56 @@ fi
 /sbin/umount.nfs4
 
 %changelog
+* Tue Sep 29 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.21
+- Stop gssd from flooding the KDC with TGT fetches (bz 1264999)
+- Decouple the start/stop of rpcbind with nfs-server and rpc-statd (bz 1266993)
+
+* Mon Sep 14 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.20
+- Added back MOUNT_PORT (bz 1208488)
+- rpc-statd now Requires rpcbind.service (bz 1171603)
+
+* Thu Sep  3 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.19
+- Removed the patch for bz1256469 (bz 1259771)
+
+* Thu Aug 27 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.18
+- Stop gssd from silenty reaps cache (bz 1256469)
+- Remove errant echo call from spec file (bz 1257144)
+- Add more symlinks to make systemd scripts backwards compatible (bz 1159183)
+
+* Fri Jul 31 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.17
+- Fixed return value being overrun in gssd (bz 1087350)
+
+* Thu Jul 30 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.16
+- Updated the mountstats-update.patch to include doc changes (bz 1215808)
+
+* Thu Jul 23 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.15
+- Make sure nfs-client target is enabled (bz 1245804)
+
+* Tue Jul 14 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.14
+- Fixed typeo in rpc.mount man page (bz 1003558)
+
+* Wed Jul  1 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.13
+- Fix infinite loop in blkmapd (bz 1237301)
+
+* Wed Jun 24 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.12
+- Fixed nfs-idmap start race (bz 1164064)
+- Updated nfsdcltrack v2 schema (bz 1234598)
+- Added missing arguments in rpc.mountd man page (bz 1003558)
+- Added nfsconfig.conf to nfs.man and mount.nfs.man (bz 1196646)
+- nfs-server now Requires rpcbind.service (bz 1171603)
+
+* Thu Jun 11 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.11
+- Added the rpcuser group before adding the rpcuser uid (bz 1190874)
+- Added back variables to help get through firewalls (bz 1208488)
+- Made the postuns conditional (bz 1200713)
+
+* Mon May  4 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.10
+- Updated mountstats to latest upstream version (bz 1215808)
+- Enable all auth flavors on pseudofs exports (bz 1187223)
+
+* Tue Apr 28 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.9
+- Updates for block pNFS (bz 1214821)
+
 * Fri Jan 23 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.8
 - Stop sm-notify from running in HA environments (bz 1182692)
 - Set the GSS_USE_PROXY variable in nfs-utils_env.sh (bz 1183821)

@@ -20,6 +20,22 @@ if [ -n "$LOCKD_TCPPORT" -o -n "$LOCKD_UDPPORT" ]; then
 		/sbin/sysctl -w fs.nfs.nlm_udpport=$LOCKD_UDPPORT >/dev/null 2>&1
 fi
 
+if [ -n "$MOUNTD_PORT" ]; then
+	RPCMOUNTDOPTS="$RPCMOUNTDOPTS -p $MOUNTD_PORT"
+fi
+
+if [ -n "$STATD_PORT" ]; then
+	STATDARG="$STATDARG -p $STATD_PORT"
+fi
+
+if [ -n "$STATD_OUTGOING_PORT" ]; then
+	STATDARG="$STATDARG -o $STATD_OUTGOING_PORT"
+fi
+
+if [ -n "$STATD_HA_CALLOUT" ]; then
+	STATDARG="$STATDARG -H $STATD_HA_CALLOUT"
+fi
+
 if [ -n "$NFSD_V4_GRACE" ]; then
 	grace="-G $NFSD_V4_GRACE"
 fi
