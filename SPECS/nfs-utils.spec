@@ -51,6 +51,12 @@ Patch028: nfs-utils-1.3.0-gssd-noclear-retval.patch
 Patch029: nfs-utils-1.3.0-gssd-tgt-flood.patch
 Patch030: nfs-utils-1.3.0-systemd-decouple.patch
 
+#
+# RHEL7.2-Z
+#
+Patch031: nfs-utils-1.3.0-hostpton-eainoname.patch
+Patch032: nfs-utils-1.3.0-rpcgssd-maccout-nocase.patch
+
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
 Patch102: nfs-utils-1.2.3-sm-notify-res_init.patch
@@ -168,6 +174,10 @@ This package also contains the mount.nfs and umount.nfs program.
 %patch029 -p1
 # 1266993 - restarting rpbind also restart the the nfs server
 %patch030 -p1
+# 1288435 - exportfs -u incorrectly exits with a 1 whenever...
+%patch031 -p1
+# 1288433 - rpc.gssd should not assume that the machine account is in uppercase
+%patch032 -p1
 
 %patch100 -p1
 %patch101 -p1
@@ -406,6 +416,10 @@ fi
 /sbin/umount.nfs4
 
 %changelog
+* Tue Dec 15 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.21_2
+- exportfs: Restore the EAI_NONAME check in host_pton() (bz 1288435)
+- gssd: Don't assume the machine account will be in uppercase (bz 1288433)
+
 * Tue Sep 29 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.21
 - Stop gssd from flooding the KDC with TGT fetches (bz 1264999)
 - Decouple the start/stop of rpcbind with nfs-server and rpc-statd (bz 1266993)
