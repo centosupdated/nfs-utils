@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://sourceforge.net/projects/nfs
 Version: 1.3.0
-Release: 0.21%{?dist}
+Release: 0.21%{?dist}.1
 Epoch: 1
 
 # group all 32bit related archs
@@ -56,6 +56,7 @@ Patch030: nfs-utils-1.3.0-systemd-decouple.patch
 #
 Patch031: nfs-utils-1.3.0-hostpton-eainoname.patch
 Patch032: nfs-utils-1.3.0-rpcgssd-maccout-nocase.patch
+Patch033: nfs-utils-1.3.0-nfsdcltrack-v2schema-update.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -178,6 +179,8 @@ This package also contains the mount.nfs and umount.nfs program.
 %patch031 -p1
 # 1288433 - rpc.gssd should not assume that the machine account is in uppercase
 %patch032 -p1
+# 1309625 - updated nfs-utils package broke nfsdcltrack
+%patch033 -p1
 
 %patch100 -p1
 %patch101 -p1
@@ -416,6 +419,9 @@ fi
 /sbin/umount.nfs4
 
 %changelog
+* Mon Feb 22 2016 Steve Dickson <steved@redhat.com> 1.3.0-0.21_2.1
+- Update to nfsdcltrack v2 schema (bz 1309625)
+
 * Tue Dec 15 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.21_2
 - exportfs: Restore the EAI_NONAME check in host_pton() (bz 1288435)
 - gssd: Don't assume the machine account will be in uppercase (bz 1288433)
