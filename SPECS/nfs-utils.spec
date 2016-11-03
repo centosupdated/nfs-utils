@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://sourceforge.net/projects/nfs
 Version: 1.3.0
-Release: 0.21%{?dist}.1
+Release: 0.33%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -13,6 +13,7 @@ Source0: https://www.kernel.org/pub/linux/utils/nfs-utils/%{version}/%{name}-%{v
 Source1: id_resolver.conf
 Source2: nfs.sysconfig
 Source3: nfs-utils_env.sh
+Source4: lockd.conf
 
 #
 # RHEL7.1
@@ -50,13 +51,45 @@ Patch027: nfs-utils-1.3.0-blkmapd-loop.patch
 Patch028: nfs-utils-1.3.0-gssd-noclear-retval.patch
 Patch029: nfs-utils-1.3.0-gssd-tgt-flood.patch
 Patch030: nfs-utils-1.3.0-systemd-decouple.patch
-
 #
-# RHEL7.2-Z
+# RHEL7.3
 #
-Patch031: nfs-utils-1.3.0-hostpton-eainoname.patch
-Patch032: nfs-utils-1.3.0-rpcgssd-maccout-nocase.patch
-Patch033: nfs-utils-1.3.0-nfsdcltrack-v2schema-update.patch
+Patch031: nfs-utils-1.3.0-nfsidmap-timeout.patch
+Patch032: nfs-utils-1.3.0-hostpton-eainoname.patch
+Patch033: nfs-utils-1.3.0-rpcgssd-maccout-nocase.patch
+Patch034: nfs-utils-1.3.0-nfsdcltrack-v2schema-update.patch
+Patch035: nfs-utils-1.3.0-mountd-usage-error.patch
+Patch036: nfs-utils-1.3.0-mountd-usage.patch
+Patch037: nfs-utils-1.3.0-rpcgssd-debug.patch
+Patch038: nfs-utils-1.3.0-start-statd-once.patch
+Patch039: nfs-utils-1.2.9-exportfs-badentries.patch
+Patch040: nfs-utils-1.3.0-mount-remount.patch
+Patch041: nfs-utils-1.3.0-nfs_connect_nb-eintr.patch
+Patch042: nfs-utils-1.3.0-statd-monlists.patch
+Patch043: nfs-utils-1.3.0-nfsidmap-update.patch
+Patch044: nfs-utils-1.3.0-mountstats-manpage-fix.patch
+Patch045: nfs-utils-1.3.0-systemd-config.patch
+Patch046: nfs-utils-1.3.0-exportfs-slashes.patch
+Patch047: nfs-utils-1.3.0-exportfs-hostnames.patch
+Patch048: nfs-utils-1.3.0-exportfs-bufsiz.patch
+Patch049: nfs-utils-1.3.0-blkmapd-usage.patch
+Patch050: nfs-utils-1.3.0-rpcidmapd-usage.patch
+Patch051: nfs-utils-1.3.0-rpcgssd-multithread.patch
+Patch052: nfs-utils-1.3.0-rpcgssd-findkeytab.patch
+Patch053: nfs-utils-1.3.0-start-statd-root.patch
+Patch054: nfs-utils-1.3.0-nfsd-rdma.patch
+Patch055: nfs-utils-1.3.0-nfsd-warnings.patch
+Patch056: nfs-utils-1.3.0-mountd-manpage-P.patch
+Patch057: nfs-utils-1.3.0-mountstats-manpage-fix2.patch
+Patch058: nfs-utils-1.3.0-mountd-netgroups.patch
+Patch059: nfs-utils-1.3.0-umount-opt-typo.patch
+Patch060: nfs-utils-1.3.0-mount-usage.patch
+Patch061: nfs-utils-1.3.0-nfsidmap-h-opt.patch
+Patch062: nfs-utils-1.3.0-exportfs-empty-exports.patch
+Patch063: nfs-utils-1.3.0-statd-warnings.patch
+Patch064: nfs-utils-1.3.0-start-statd-flock.patch
+Patch065: nfs-utils-1.3.0-mountd-root.patch
+Patch066: nfs-utils-1.3.0-mount-nfs-types.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -85,7 +118,7 @@ License: MIT and GPLv2 and GPLv2+ and BSD
 Requires: rpcbind, sed, gawk, sh-utils, fileutils, textutils, grep
 Requires: kmod, keyutils, quota
 BuildRequires: libevent-devel libcap-devel
-BuildRequires: libnfsidmap-devel libtirpc-devel libblkid-devel
+BuildRequires: libnfsidmap-devel libtirpc-devel >= 0.2.4-0.7 libblkid-devel
 BuildRequires: krb5-libs >= 1.4 autoconf >= 2.57 openldap-devel >= 2.2
 BuildRequires: automake, libtool, glibc-headers, device-mapper-devel
 BuildRequires: krb5-devel, tcp_wrappers-devel, libmount-devel
@@ -93,7 +126,7 @@ BuildRequires: fedfs-utils-devel >= 0.8.0-7, sqlite-devel
 Requires(pre): shadow-utils >= 4.0.3-25
 Requires(pre): /sbin/chkconfig /sbin/nologin
 Requires: libnfsidmap libevent
-Requires: libtirpc >= 0.2.3-1 libblkid libcap libmount
+Requires: libtirpc >= 0.2.4-0.7 libblkid libcap libmount
 Requires(post): systemd-units
 Requires(preun): systemd-units
 Requires(postun): systemd-units
@@ -175,12 +208,78 @@ This package also contains the mount.nfs and umount.nfs program.
 %patch029 -p1
 # 1266993 - restarting rpbind also restart the the nfs server
 %patch030 -p1
-# 1288435 - exportfs -u incorrectly exits with a 1 whenever...
+# 1161222 - nfsidmap not setting key timeouts 
 %patch031 -p1
-# 1288433 - rpc.gssd should not assume that the machine account is in uppercase
+# 1276099 - exportfs -u incorrectly exits with a 1 whenever...
 %patch032 -p1
-# 1309625 - updated nfs-utils package broke nfsdcltrack
+# 1268040 - rpc.gssd should not assume that the machine account is in uppercase
 %patch033 -p1
+# 1285097 - updated nfs-utils package broke nfsdcltrack
+%patch034 -p1
+# 1003539 - If rpc.mountd specify options: "-N 2 -N 3 -N 4", should output...
+%patch035 -p1
+# 1003716 - rpc.mountd -h: 1. In help info not include -r|--reverse-lookup...
+%patch036 -p1
+# 1273163 - Allow gssd and svcgssd to set the libtirpc debug level
+%patch037 -p1
+# 1300007 - start-statd: don't run multiple rpc.statds on the one host.
+%patch038 -p1
+# 1287468 - Unable to start nfs server.service if any of the client is down...
+%patch039 -p1
+# 1313550 - Nondeterministic DNS lookups cause NFS kdump targets to fail
+%patch040 -p1
+# 1299003 - Unhandled EINTR during connection establishment leads...
+%patch041 -p1
+# 1284576 - lockd's and statd's monitor lists get out of sync
+%patch042 -p1
+# 1290488 Request a method(like a testperm) to show parameters of idmapd.conf
+%patch043 -p1
+# 1266013 - need to remove a few bogus .R macros of mountstats man page
+%patch044 -p1
+# 1331460 - nfs-config service is *not* being re-run as needed
+%patch045 -p1
+# 1276534 - exportfs -u cannot unexport when the specified...
+%patch046 -p1
+# 1331801 - exportfs -u can exit with status 1 if there are multiple...
+%patch047 -p1
+# 1243234 - exportfs: code defect, when export path length > 986...
+%patch048 -p1
+# 1001431 - RFE: feature blkmapd add help -h option, to output "usage:" info 
+%patch049 -p1
+# 1001438 - RFE: feature rpc.idmapd add help -h option, to output "usage:" info
+%patch050 -p1
+# 1331540 - multi-threaded rpc.gssd
+%patch051 -p1
+# 1334848 - cthon - rpc.gssd crash reading krb5.keytab in find_keytab_entry()
+%patch052 -p1
+# 1275082 - [vdsm] NFS mount fails sometimes with "rpc.statd is not running...
+%patch053 -p1
+# 1310691 - "--rdma" option of rpc.nfsd enables the wrong port
+%patch054 -p1
+# 1336419 - nfsd: Remove some warnings nfsd.c
+%patch055 -p1
+# 1037924 - [rpc.mountd] update rpc.mountd(8) manpage to change -P... 
+%patch056 -p1
+# 1263966 - typo in mountstats man page that should not contain "-s|--since"
+%patch057 -p1
+# 1341908 - rpc.mountd does not check for membership of IP...
+%patch058 -p1
+# 1246329 - umount.nfs -h/--help output typo with -f force unmount 
+%patch059 -p1
+# 1001443 - if no args specified, mount.nfs can not output the usage info
+%patch060 -p1
+# 1339877 - nfsidmap add help -h option to output usage info
+%patch061 -p1
+# 1340788 - [exportfs] should not fail on empty exports file with...
+%patch062 -p1
+# 1347030 - rpc.statd emits warnings like "Failed to delete:....
+%patch063 -p1
+# 1300007 - start-statd: don't run multiple rpc.statds on the one host. (v2)
+%patch064 -p1
+# 1353680 - NFSv4 export of "/" doesn't respect "crossmnt" export option 
+%patch065 -p1
+# 1363737 - man mount.nfs incorrectly mentions the default mount....
+%patch066 -p1
 
 %patch100 -p1
 %patch101 -p1
@@ -221,11 +320,10 @@ rm -rf $RPM_BUILD_ROOT/*
 mkdir -p $RPM_BUILD_ROOT%/sbin
 mkdir -p $RPM_BUILD_ROOT%{_sbindir}
 mkdir -p $RPM_BUILD_ROOT%{_unitdir}
-mkdir -p $RPM_BUILD_ROOT%{_unitdir}/nfs.target.wants
 mkdir -p ${RPM_BUILD_ROOT}%{_mandir}/man8
 mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/sysconfig
 mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/request-key.d
-mkdir -p $RPM_BUILD_ROOT/lib/modprobe.d/
+mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/modprobe.d
 make DESTDIR=$RPM_BUILD_ROOT install
 install -s -m 755 tools/rpcdebug/rpcdebug $RPM_BUILD_ROOT%{_sbindir}
 install -m 644 utils/mount/nfsmount.conf  $RPM_BUILD_ROOT%{_sysconfdir}
@@ -247,6 +345,7 @@ done
 mkdir -p $RPM_BUILD_ROOT/run/sysconfig
 mkdir -p $RPM_BUILD_ROOT/usr/lib/systemd/scripts
 install -m 755 %{SOURCE3} $RPM_BUILD_ROOT/usr/lib/systemd/scripts/nfs-utils_env.sh
+install -m 644 %{SOURCE4} $RPM_BUILD_ROOT%{_sysconfdir}/modprobe.d/lockd.conf
 
 #
 # For backwards compatablity 
@@ -355,6 +454,21 @@ if [ ! -f /etc/sysconfig/nfs-utils-disable-postun ]; then
 	/bin/systemctl --system daemon-reload >/dev/null 2>&1 || :
 fi
 
+%posttrans
+# clean up cruft left over by upgrade from versions < 1.3.0-0.8.el7
+if [ -h /etc/systemd/system/multi-user.target.wants/nfs.target ]; then
+	tgt=$(readlink /etc/systemd/system/multi-user.target.wants/nfs.target)
+	if [ ! -e $tgt ]; then
+		/bin/systemctl --quiet is-enabled nfs-server &>/dev/null
+		reenable=$?
+		rm -rf /etc/systemd/system/multi-user.target.wants/nfs.target &>/dev/null
+		rm -rf /etc/systemd/system/nfs.target.wants &>/dev/null
+		if [ $reenable ]; then
+			/bin/systemctl --quiet reenable nfs-server &>/dev/null || :
+		fi
+	fi
+fi
+
 %triggerun -- nfs-utils < 1:1.2.9-0.5
 /bin/systemctl stop nfs-secure.service >/dev/null 2>&1 || :
 /bin/systemctl disable nfs-secure.service >/dev/null 2>&1 || :
@@ -379,7 +493,7 @@ fi
 %config(noreplace) /etc/nfsmount.conf
 %dir %{_sysconfdir}/exports.d
 %dir %{_sharedstatedir}/nfs/v4recovery
-%dir %{_sharedstatedir}/nfs/rpc_pipefs
+%dir %attr(555,root,root) %{_sharedstatedir}/nfs/rpc_pipefs
 %dir %{_sharedstatedir}/nfs
 %dir %attr(700,rpcuser,rpcuser) %{_sharedstatedir}/nfs/statd
 %dir %attr(700,rpcuser,rpcuser) %{_sharedstatedir}/nfs/statd/sm
@@ -389,6 +503,7 @@ fi
 %config(noreplace) %verify(not md5 size mtime) %{_sharedstatedir}/nfs/etab
 %config(noreplace) %verify(not md5 size mtime) %{_sharedstatedir}/nfs/rmtab
 %config(noreplace) %{_sysconfdir}/request-key.d/id_resolver.conf
+%config(noreplace) %{_sysconfdir}/modprobe.d/lockd.conf
 %doc linux-nfs/ChangeLog linux-nfs/KNOWNBUGS linux-nfs/NEW linux-nfs/README
 %doc linux-nfs/THANKS linux-nfs/TODO
 /sbin/rpc.statd
@@ -419,12 +534,73 @@ fi
 /sbin/umount.nfs4
 
 %changelog
-* Mon Feb 22 2016 Steve Dickson <steved@redhat.com> 1.3.0-0.21_2.1
-- Update to nfsdcltrack v2 schema (bz 1309625)
+* Wed Aug 17 2016 Scott Mayhew <smayhew@redhat.com> 1.3.0-0.33
+spec: clean up cruft left over by upgrade from older versions (bz 1203765)
 
-* Tue Dec 15 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.21_2
-- exportfs: Restore the EAI_NONAME check in host_pton() (bz 1288435)
-- gssd: Don't assume the machine account will be in uppercase (bz 1288433)
+* Thu Aug  4 2016 Steve Dickson <steved@redhat.com> 1.3.0-0.32
+- mount.nfs.man, nfs.man: Update distinction between fstypes (bz 1363737)
+
+* Mon Jul 11 2016 Steve Dickson <steved@redhat.com> 1.3.0-0.31
+- mountd: fix next_mnt handling for "/" (bz 1353680)
+
+* Thu Jun 23 2016 Steve Dickson <steved@redhat.com> 1.3.0-0.30
+- statd: suppress a benign log message in nsm_delete_host() (bz 1347030)
+- start-statd: Use flock to serialize the running of this script (bz 1300007)
+- spec: update requires version of libtirpc-devel (bz 1346711)
+
+* Thu Jun  9 2016 Steve Dickson <steved@redhat.com> 1.3.0-0.29
+- mountd: fix netgroup lookup for resolvable IP addresses (bz 1341908)
+- umount: fixed typo in usage message (bz 1246329)
+- mount.nfs: added usage output when no arguemnts are given (bz 1001443)
+- nfsidmap: added the -h option (bz 1339877)
+- exportfs: Do not fail on empty exports file (bz 1340788)
+
+* Tue Jun  7 2016 Steve Dickson <steved@redhat.com> 1.3.0-0.28
+- Added max/min to nlm_timeout comment in lockd.conf (bz 1264387)
+
+* Fri May 20 2016 Steve Dickson <steved@redhat.com> 1.3.0-0.27
+- nfsd: use correct byte order on rdma port (bz 1310691)
+- blkmapd: Add the -h flag on the man page (bz 1001431)
+- nfsd: Remove some warnings nfsd.c (bz 1336419)
+- mountd.man: Update to change -P option as an alias for -p (bz 1037924)
+- mountd: cleaned up usage message (bz 1003716)
+- mountstats.man: fixed typo in man page (bz 1263966)
+
+* Mon May 16 2016 Steve Dickson <steved@redhat.com> 1.3.0-0.26
+- gssd: use pthreads to handle upcalls (bz 1331540)
+- gssd: Fix inner-loop variable reuse (bz 1334848)
+- mount: run START_STATD fully as root (bz 1275082)
+- lockd: added lockd.conf to set module parameters (bz 1264387)
+
+* Tue May  3 2016 Steve Dickson <steved@redhat.com> 1.3.0-0.25
+- mountstats.man:  Remove a few bogus .R macros (bz 1266013)
+- systemd: ensure nfs-config service is re-run as needed (bz 1331460)
+- exportfs: Deal with path's trailing "/"  (bz 1276534)
+- exportfs: replace one xlog(D_GENERAL) in host_canonname() (bz 1331801)
+- exportfs: Fix buf size in test_export() dump() (bz 1243234)
+- blkmapd: Added a usage routine (bz 1001431)
+- rpc.idmapd: Added a usage routine (bz 1001438)
+
+* Thu Apr 28 2016 Steve Dickson <steved@redhat.com> 1.3.0-0.24
+- rpcgssd: added upstream debugging support (bz 1273163)
+- start-statd: start rpc.statd only once (bz 1300007)
+- exportfs: Don't stop the server from coming up when exportfs fails (bz 1287468)
+- Changed install permissions on /var/lib/nfs/rpc_pipefs (bz 1291514)
+- nfs.sysconfig: added note about the default keytab needing to exist (bz 1292607)
+- mount.nfs: skip server address resolution on remount (bz 1313550)
+- nfs_connect_nb: handle EINTR during connection establishment (bz 1299003)
+- statd: Update existing record if we rece SM_MON with new cookie (bz 1284576)
+- nfsidmap: updated to add in two new features (bz 1290488)
+
+* Thu Feb 11 2016 Steve Dickson <steved@redhat.com> 1.3.0-0.23
+- Update to nfsdcltrack v2 schema (bz 1285097)
+- mountd: print an error message when no versions are specified (bz 1003539)
+- mountd: added missing arugment to usage string (bz 1003716)
+
+* Thu Dec  3 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.22
+- nfsidmap: Correct a failure to set key timeout values (bz 1161222)
+- exportfs: Restore the EAI_NONAME check in host_pton() (bz 1276099)
+- gssd: Don't assume the machine account will be in uppercase (bz 1268040)
 
 * Tue Sep 29 2015 Steve Dickson <steved@redhat.com> 1.3.0-0.21
 - Stop gssd from flooding the KDC with TGT fetches (bz 1264999)
