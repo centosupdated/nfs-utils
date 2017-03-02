@@ -90,6 +90,10 @@ Patch063: nfs-utils-1.3.0-statd-warnings.patch
 Patch064: nfs-utils-1.3.0-start-statd-flock.patch
 Patch065: nfs-utils-1.3.0-mountd-root.patch
 Patch066: nfs-utils-1.3.0-mount-nfs-types.patch
+#
+# RHEL7.3-Z
+#
+Patch067: nfs-utils-1.3.0-systemd-rpcpipefs.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -280,6 +284,8 @@ This package also contains the mount.nfs and umount.nfs program.
 %patch065 -p1
 # 1363737 - man mount.nfs incorrectly mentions the default mount....
 %patch066 -p1
+# 1411653 - var-lib-nfs-rpc_pipefs.mount fails [rhel-7.3.z]
+%patch067 -p1
 
 %patch100 -p1
 %patch101 -p1
@@ -534,6 +540,9 @@ fi
 /sbin/umount.nfs4
 
 %changelog
+* Thu Jan 12 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.33.el7_3
+- systemd: Set var-lib-nfs-rpc_pipefs.mount After= tmpfiles (bz 1411653)
+
 * Wed Aug 17 2016 Scott Mayhew <smayhew@redhat.com> 1.3.0-0.33
 spec: clean up cruft left over by upgrade from older versions (bz 1203765)
 
