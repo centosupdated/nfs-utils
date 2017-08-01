@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://sourceforge.net/projects/nfs
 Version: 1.3.0
-Release: 0.33%{?dist}
+Release: 0.48%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -14,6 +14,7 @@ Source1: id_resolver.conf
 Source2: nfs.sysconfig
 Source3: nfs-utils_env.sh
 Source4: lockd.conf
+Source5: 24-nfs-server.conf
 
 #
 # RHEL7.1
@@ -91,9 +92,39 @@ Patch064: nfs-utils-1.3.0-start-statd-flock.patch
 Patch065: nfs-utils-1.3.0-mountd-root.patch
 Patch066: nfs-utils-1.3.0-mount-nfs-types.patch
 #
-# RHEL7.3-Z
+# RHEL7.4
 #
-Patch067: nfs-utils-1.3.0-systemd-rpcpipefs.patch
+Patch067: nfs-utils-1.3.0-mount-default-v42.patch
+Patch068: nfs-utils-1.3.0-gssd-default-tcp.patch
+Patch069: nfs-utils-1.3.0-mountstats-pnfs.patch
+Patch070: nfs-utils-1.3.0-nfsdcltrack-usage.patch
+Patch071: nfs-utils-1.3.0-daemon_init-warning.patch
+Patch072: nfs-utils-1.3.0-mount-v4arg-fix.patch
+Patch073: nfs-utils-1.3.0-systemd-rpcpipefs.patch
+Patch074: nfs-utils-1.3.0-mountd-filedes.patch
+Patch075: nfs-utils-1.3.0-exportfs-redundant.patch
+Patch076: nfs-utils-1.3.0-nfs-conf.patch
+Patch077: nfs-utils-1.3.0-gssd-rdma-to-tcp.patch
+Patch078: nfs-utils-1.3.0-gssd-thread-safe.patch
+Patch079: nfs-utils-1.3.0-mount-uninit-structs.patch
+Patch080: nfs-utils-1.3.0-exportfs-securitylabel.patch
+Patch081: nfs-utils-1.3.0-mount-v41.patch
+Patch082: nfs-utils-1.3.0-nfsstat-retval.patch
+Patch083: nfs-utils-1.3.0-server-generator.patch
+Patch084: nfs-utils-1.3.0-nfsman-minorversion.patch
+Patch085: nfs-utils-1.3.0-rpcgssd-preferred-realm.patch
+Patch086: nfs-utils-1.3.0-mountstats-iostats.patch
+Patch087: nfs-utils-1.3.0-mount-prognotreg.patch
+Patch088: nfs-utils-1.3.0-statd-notify-grace-period.patch
+Patch089: nfs-utils-1.3.0-nfsstat-mounts.patch
+Patch090: nfs-utils-1.3.0-nfsd-man-correction.patch
+Patch091: nfs-utils-1.3.0-nfsdcltrack-errors.patch
+Patch092: nfs-utils-1.3.0-systemd-network-online.patch
+Patch093: nfs-utils-1.3.0-mount-explicit-rback.patch
+Patch094: nfs-utils-1.3.0-systemd-gssproxy.patch
+Patch095: nfs-utils-1.3.0-mount-use-minor-default.patch
+Patch096: nfs-utils-1.3.0-mount-restore-econn.patch
+Patch097: nfs-utils-1.3.0-exportfs-path-comp.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -110,7 +141,6 @@ Provides: rpc.mountd  = %{epoch}:%{version}-%{release}
 Provides: rpc.nfsd    = %{epoch}:%{version}-%{release}
 Provides: rpc.statd   = %{epoch}:%{version}-%{release}
 Provides: rpc.gssd    = %{epoch}:%{version}-%{release}
-Provides: rpc.svcgssd = %{epoch}:%{version}-%{release}
 Provides: mount.nfs   = %{epoch}:%{version}-%{release}
 Provides: mount.nfs4  = %{epoch}:%{version}-%{release}
 Provides: umount.nfs  = %{epoch}:%{version}-%{release}
@@ -135,7 +165,7 @@ Requires(post): systemd-units
 Requires(preun): systemd-units
 Requires(postun): systemd-units
 
-Requires: gssproxy >= 0.3.0-0
+Requires: gssproxy >= 0.7.0-3
 Conflicts: gssproxy < 0.3.0-10
 
 %description
@@ -284,8 +314,68 @@ This package also contains the mount.nfs and umount.nfs program.
 %patch065 -p1
 # 1363737 - man mount.nfs incorrectly mentions the default mount....
 %patch066 -p1
-# 1411653 - var-lib-nfs-rpc_pipefs.mount fails [rhel-7.3.z]
+# 1375259 - NFSv4.2 as default NFS mount protocol
 %patch067 -p1
+# 1386759 - nfs-utils requires a fix to support NFS/RDMA mounts....
+%patch068 -p1
+# 1377740 - Add pNFS READs and WRITEs to the mountstats program output 
+%patch069 -p1
+# 1001494 - RFE: feature, add "[Uu]sage:" string in the nfsdcltrack -h output info
+%patch070 -p1
+# 1377914 - Compiler Warning of support/nfs/mydaemon.c....
+%patch071 -p1
+# 1404617 - mount.nfs fall back to version 3 when specifying...
+%patch072 -p1
+# 1406164 - var-lib-nfs-rpc_pipefs.mount fails
+%patch073 -p1
+# 1409903 - Occasional SELinux denials when starting up knfsd
+%patch074 -p1
+# 1396402 - [exportfs] exportfs -s output some exports options twice, but..
+%patch075 -p1
+# 1418041 - Update nfs-utils to use latest upstream configuration style
+%patch076 -p1
+# 1386759 - nfs-utils requires a fix to support NFS/RDMA mounts....
+%patch077 -p1
+# 1419280 - Non-thread-safe functions used in multi-threaded rpc.gssd
+%patch078 -p1
+# 1415024 - [uninitialized struct] get wrong nfs version when doing nfs mount
+%patch079 -p1
+# 1435899 - exportfs: support "security_label" export option
+%patch080 -p1
+# 1435901 - mount.nfs: starts mount negation with v4.2 it should be v4.1 
+%patch081 -p1
+# 1400658 - nfsstat -m command returns false return code
+%patch082 -p1
+# 1437190 - nfs-server-generator: handle 'noauto' mounts correctly.
+%patch083 -p1
+# 1389827 - "minorversion=" mount option missing in nfs(5) man page
+%patch084 -p1
+# 1432643 - segfault in rpc.gssd in find_keytab_entry
+%patch085 -p1
+# 1400106 - mountstats: handle KeyError in accumulate_iostats
+%patch086 -p1
+# 1404121 - NFS fails to mount on boot if both client and server.... 
+%patch087 -p1
+# 1424599 - sm-notify ending grace period early can inhibit... 
+%patch088 -p1
+# 1425956 - nfsstat --mounts is unrecognized option
+%patch089 -p1
+# 1432750 - Manual page bug: two inaccuracies in nfsd(7) 
+%patch090 -p1
+# 1443176 - nfsdcltrack: Unable to prepare select statement...
+%patch091 -p1
+# 1409012 - nfs-server runs before network is ready...
+%patch092 -p1
+# 1447849 - mount.nfs4 falls back to version 3 when mounting...
+%patch093 -p1
+# 1459483 - nfs-utils need to cause gssproxy reload 
+%patch094 -p1
+# 1458504 mount.nfs: NFSv4 specified mount need to start negotiation...
+%patch095 -p1
+# 1404121 - NFS fails to mount on boot if both client and....
+%patch096 -p1
+# 1389046 Pacemaker node fenced out due to redundant export...
+%patch097 -p1
 
 %patch100 -p1
 %patch101 -p1
@@ -316,7 +406,8 @@ CFLAGS="`echo $RPM_OPT_FLAGS $ARCH_OPT_FLAGS $PIE $RELRO -D_FILE_OFFSET_BITS=64`
     --enable-mountconfig \
     --enable-ipv6 \
 	--with-statdpath=/var/lib/nfs/statd \
-	--enable-libmount-mount
+	--enable-libmount-mount \
+	--with-systemd
 
 make %{?_smp_mflags} all
 
@@ -333,25 +424,24 @@ mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/modprobe.d
 make DESTDIR=$RPM_BUILD_ROOT install
 install -s -m 755 tools/rpcdebug/rpcdebug $RPM_BUILD_ROOT%{_sbindir}
 install -m 644 utils/mount/nfsmount.conf  $RPM_BUILD_ROOT%{_sysconfdir}
+install -m 644 nfs.conf $RPM_BUILD_ROOT%{_sysconfdir}
 install -m 644 %{SOURCE1} $RPM_BUILD_ROOT%{_sysconfdir}/request-key.d
 install -m 644 %{SOURCE2} $RPM_BUILD_ROOT%{_sysconfdir}/sysconfig/nfs
 
-for file in systemd/*.service  ; do
-	install -m 644 $file $RPM_BUILD_ROOT%{_unitdir}
-done
-
-for file in systemd/*.target  ; do
-	install -m 644 $file $RPM_BUILD_ROOT%{_unitdir}
-done
-
-for file in systemd/*.mount  ; do
-	install -m 644 $file $RPM_BUILD_ROOT%{_unitdir}
-done
+#
+# Don't install code that is no longer supported
+#
+rm systemd/rpc-svcgssd.service
+rm $RPM_BUILD_ROOT%{_sbindir}/rpc.svcgssd
+rm $RPM_BUILD_ROOT%{_mandir}/man8/rpc.svcgssd.8
+rm $RPM_BUILD_ROOT%{_mandir}/man8/svcgssd.8
 
 mkdir -p $RPM_BUILD_ROOT/run/sysconfig
 mkdir -p $RPM_BUILD_ROOT/usr/lib/systemd/scripts
+mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/gssproxy
 install -m 755 %{SOURCE3} $RPM_BUILD_ROOT/usr/lib/systemd/scripts/nfs-utils_env.sh
 install -m 644 %{SOURCE4} $RPM_BUILD_ROOT%{_sysconfdir}/modprobe.d/lockd.conf
+install -m 644 %{SOURCE5} $RPM_BUILD_ROOT%{_sysconfdir}/gssproxy
 
 #
 # For backwards compatablity 
@@ -360,8 +450,6 @@ cd $RPM_BUILD_ROOT%{_unitdir}
 ln -s nfs-server.service nfs.service
 ln -s rpc-gssd.service nfs-secure.service
 ln -s rpc-gssd.service rpcgssd.service
-ln -s rpc-svcgssd.service nfs-secure-server.service
-ln -s rpc-svcgssd.service rpcsvcgssd.service
 ln -s nfs-idmapd.service  nfs-idmap.service
 ln -s nfs-idmapd.service  rpcidmapd.service
 ln -s rpc-statd.service nfs-lock.service
@@ -383,7 +471,7 @@ rm -rf $RPM_BUILD_ROOT/*
 
 %pre
 # move files so the running service will have this applied as well
-for x in gssd svcgssd idmapd ; do
+for x in gssd idmapd ; do
     if [ -f /var/lock/subsys/rpc.$x ]; then
 		mv /var/lock/subsys/rpc.$x /var/lock/subsys/rpc$x
     fi
@@ -482,21 +570,19 @@ fi
 %triggerun -- nfs-utils < 1:1.2.4-2
 /bin/systemctl enable nfs-lock.service >/dev/null 2>&1 || :
 
-%triggerin -- nfs-utils < 1:1.3.0-0.2
-/bin/systemctl stop rpc-svcgssd  >/dev/null 2>&1 || :
-/bin/systemctl enable nfs-client.target  >/dev/null 2>&1 || :
-
-%triggerin -- nfs-utils > 1:1.3.0-0.1
+%triggerin -- nfs-utils > 1:1.3.0-0.39
 # reset configuration files and running daemons
 if [ $1 -eq 2 ] ; then
 	/bin/systemctl enable nfs-client.target >/dev/null 2>&1 || :
 	/bin/systemctl restart nfs-config  >/dev/null 2>&1 || :
+	/bin/systemctl reload-or-try-restart gssproxy >/dev/null 2>&1 || :
 fi
 
 %files
 %defattr(-,root,root,-)
 %config(noreplace) /etc/sysconfig/nfs
 %config(noreplace) /etc/nfsmount.conf
+%config(noreplace) /etc/nfs.conf
 %dir %{_sysconfdir}/exports.d
 %dir %{_sharedstatedir}/nfs/v4recovery
 %dir %attr(555,root,root) %{_sharedstatedir}/nfs/rpc_pipefs
@@ -510,6 +596,7 @@ fi
 %config(noreplace) %verify(not md5 size mtime) %{_sharedstatedir}/nfs/rmtab
 %config(noreplace) %{_sysconfdir}/request-key.d/id_resolver.conf
 %config(noreplace) %{_sysconfdir}/modprobe.d/lockd.conf
+%attr(0600,root,root) %config(noreplace) /%{_sysconfdir}/gssproxy/24-nfs-server.conf
 %doc linux-nfs/ChangeLog linux-nfs/KNOWNBUGS linux-nfs/NEW linux-nfs/README
 %doc linux-nfs/THANKS linux-nfs/TODO
 /sbin/rpc.statd
@@ -522,7 +609,6 @@ fi
 %{_sbindir}/showmount
 %{_sbindir}/rpc.idmapd
 %{_sbindir}/rpc.gssd
-%{_sbindir}/rpc.svcgssd
 %{_sbindir}/sm-notify
 %{_sbindir}/start-statd
 %{_sbindir}/mountstats
@@ -533,6 +619,7 @@ fi
 %{_mandir}/*/*
 %{_unitdir}/*
 %attr(755,root,root) /usr/lib/systemd/scripts/nfs-utils_env.sh
+%{_prefix}/lib/systemd/system-generators/nfs-server-generator
 
 %attr(4755,root,root)	/sbin/mount.nfs
 /sbin/mount.nfs4
@@ -540,11 +627,78 @@ fi
 /sbin/umount.nfs4
 
 %changelog
-* Thu Jan 12 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.33.el7_3
-- systemd: Set var-lib-nfs-rpc_pipefs.mount After= tmpfiles (bz 1411653)
+* Mon Jun 19 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.48
+- exportfs: fix path comparison in unexportfs_parsed() (bz 1389046)
+- Correctly set the minor version when set in nfsmount.conf (1458504)
+
+* Wed Jun 14 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.47
+- mount.nfs: Restore errno after v3 mounts on ECONNREFUSED errors (bz 1404121)
+
+* Mon Jun 12 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.46
+- Use v4 minor default on all v4 mount types (bz 1458504)
+
+* Wed Jun  7 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.45
+- Restart gssproxy when the server is reloaded (bz 1459483)
+
+* Thu Jun  1 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.44
+- Updated patch for bz 1447849 with the upstream version (bz 1447849)
+
+* Mon May 22 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.43
+- mount: explicit v4 mounts should not roll back to v3 (bz 1447849)
+- spec: Use reload-or-try-restart to restart gssproxy (bz 1440887)
+
+* Tue May  9 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.42
+- Removed RPCSVCGSSDARGS nfs.sysconfig (bz 1431218)
+
+* Thu Apr 27 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.41
+- nfsdcltrack: silence some expected errors (bz 1443176)
+- Conditionally restart gssproxy now that config file is installed (bz 1440887)
+- systemd: NFS server services should use network-online (bz 1409012)
+- Cleaned up some fuzzy patches (bz 1409012)
+
+* Sat Apr  8 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.40
+- gssd: ensure that preferred_realm is non-NULL (bz 1432643)
+- mountstats: handle KeyError in accumulate_iostats() (bz 1400106)
+- mount: RPC_PROGNOTREGISTERED should not be a permanent error (bz 1404121)
+- sm-notify: ending the grace period early should be configurable (bz 1424599)
+- Fixed a couple typos that effected the '--mounts' nfsstat option (bz 1425956)
+- Manual page bug: two inaccuracies in nfsd(7) (bz 1432750)
+
+* Fri Mar 31 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.39
+- nfsstats: fix some exit codes (bz 1400658)
+- Added server-generator to improve ordering (bz 1437190)
+- nfsman: document minorversion (bz 1389827)
+
+* Tue Mar 28 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.38
+- spec.conf: Added gssproxy server config file (bz 1431273)
+
+* Tue Mar 28 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.37
+- exportfs: support "security_label" export option (bz 1435899)
+- svcgssd: Don't install code that is not suppported (bz 1431218)
+- mount.nfs: start protocol negation with v4.1 instead of v4.2 (bz 1435901)
+- nfs.conf: update nfs-conf.patch to include nfs.systemd.man (bz 1418041)
+
+* Tue Feb 28 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.36
+- exportfs: remove redundant exports options output (bz 1396402)
+- Add /etc/nfs.conf support (bz 1418041)
+- gssd: Convert 'rdma' to 'tcp' protocol (bz 1386759)
+- gssd: replace non-thread-safe strtok with strsep (bz 1419280)
+- mount: fix mount fail that caused by uninitialized struct (bz 1415024)
+
+* Fri Jan  6 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.35
+- Fixed -o v4 from falling back to v3 (bz 1404617)
+- systemd: Set var-lib-nfs-rpc_pipefs.mount After= tmpfiles (bz 1406164)
+- mountd: talk to kernel using file descriptors instead of FILE (bz 1409903)
+
+* Wed Dec  7 2016 Steve Dickson <steved@redhat.com> 1.3.0-0.34
+- mount.nfs: Start the mount negation with v4.2 (bz 1375259)
+- gssd: Make TCP the default protocol for GSSD connections (bz 1386759)
+- mountstats: add pNFS READs and WRITEs (bz 1377740)
+- nfsdcltrack: Fixed typo in usage string (bz 1001494)
+- mydaemon.c: Removed a warning (bz 1377914)
 
 * Wed Aug 17 2016 Scott Mayhew <smayhew@redhat.com> 1.3.0-0.33
-spec: clean up cruft left over by upgrade from older versions (bz 1203765)
+- spec: clean up cruft left over by upgrade from older versions (bz 1203765)
 
 * Thu Aug  4 2016 Steve Dickson <steved@redhat.com> 1.3.0-0.32
 - mount.nfs.man, nfs.man: Update distinction between fstypes (bz 1363737)
