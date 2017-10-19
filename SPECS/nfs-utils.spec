@@ -125,6 +125,10 @@ Patch094: nfs-utils-1.3.0-systemd-gssproxy.patch
 Patch095: nfs-utils-1.3.0-mount-use-minor-default.patch
 Patch096: nfs-utils-1.3.0-mount-restore-econn.patch
 Patch097: nfs-utils-1.3.0-exportfs-path-comp.patch
+#
+# RHEL7.4-Z
+#
+Patch098: nfs-utils-1.3.0-mount-addressfailed.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -376,6 +380,8 @@ This package also contains the mount.nfs and umount.nfs program.
 %patch096 -p1
 # 1389046 Pacemaker node fenced out due to redundant export...
 %patch097 -p1
+# 1498959 - RHEL7.4: service nfs-server start fails the first time...
+%patch098 -p1
 
 %patch100 -p1
 %patch101 -p1
@@ -627,6 +633,9 @@ fi
 /sbin/umount.nfs4
 
 %changelog
+* Fri Oct  6 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.48_4
+- rpc.nfsd: Do not fail when all address families are not support (bz 1450528)
+
 * Mon Jun 19 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.48
 - exportfs: fix path comparison in unexportfs_parsed() (bz 1389046)
 - Correctly set the minor version when set in nfsmount.conf (1458504)
