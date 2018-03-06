@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://sourceforge.net/projects/nfs
 Version: 1.3.0
-Release: 0.48%{?dist}.1
+Release: 0.48%{?dist}.2
 Epoch: 1
 
 # group all 32bit related archs
@@ -130,11 +130,12 @@ Patch097: nfs-utils-1.3.0-exportfs-path-comp.patch
 #
 Patch098: nfs-utils-1.3.0-mount-addressfailed.patch
 Patch099: nfs-utils-1.3.0-mount-eacces.patch
+Patch100: nfs-utils-1.3.0-mount-minorversion.patch
 
-Patch100: nfs-utils-1.2.1-statdpath-man.patch
-Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
-Patch102: nfs-utils-1.2.3-sm-notify-res_init.patch
-Patch103: nfs-utils-1.2.5-idmap-errmsg.patch
+Patch1000: nfs-utils-1.2.1-statdpath-man.patch
+Patch1001: nfs-utils-1.2.1-exp-subtree-warn-off.patch
+Patch1002: nfs-utils-1.2.3-sm-notify-res_init.patch
+Patch1003: nfs-utils-1.2.5-idmap-errmsg.patch
 
 Group: System Environment/Daemons
 Provides: exportfs    = %{epoch}:%{version}-%{release}
@@ -385,11 +386,13 @@ This package also contains the mount.nfs and umount.nfs program.
 %patch098 -p1
 # 1518718 - RHEL7.4: NFS mount to DELL/EMC Isilon servers fails...
 %patch099 -p1
-
+# 1547681 - nfs-utils: minorversion can't work
 %patch100 -p1
-%patch101 -p1
-%patch102 -p1
-%patch103 -p1
+
+%patch1000 -p1
+%patch1001 -p1
+%patch1002 -p1
+%patch1003 -p1
 
 # Remove .orig files
 find . -name "*.orig" | xargs rm -f
@@ -636,6 +639,9 @@ fi
 /sbin/umount.nfs4
 
 %changelog
+* Thu Feb 22 2018 Steve Dickson <steved@redhat.com> 1.3.0-0.48_4.2
+- mount: Fix problems with parsing minorversion= (bz 1547681)
+
 * Thu Nov 30 2017 Steve Dickson <steved@redhat.com> 1.3.0-0.48_4.1
 - mount: handle EACCES during version negotiation (bz 1518718)
 
