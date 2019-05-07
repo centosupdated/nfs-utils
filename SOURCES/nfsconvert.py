@@ -82,9 +82,9 @@ CONV_MOUNTD = {'-g': (CONF_NFS, 'mountd', 'manage-gids', '1'),
               }
 
 # options for statd found in STATDARG
-OPTS_STATD = 'o:p:T:U:n:P:H:'
+OPTS_STATD = 'o:p:T:U:n:P:H:L'
 LONG_STATD = ['outgoing-port=', 'port=', 'name=', 'state-directory-path=',
-              'ha-callout=', 'nlm-port=', 'nlm-udp-port=']
+              'ha-callout=', 'nlm-port=', 'nlm-udp-port=', 'no-notify']
 CONV_STATD = {'-o': (CONF_NFS, 'statd', 'outgoing-port', '$1'),
               '-p': (CONF_NFS, 'statd', 'port', '$1'),
               '-T': (CONF_NFS, 'lockd', 'port', '$1'),
@@ -92,6 +92,7 @@ CONV_STATD = {'-o': (CONF_NFS, 'statd', 'outgoing-port', '$1'),
               '-n': (CONF_NFS, 'statd', 'name', '$1'),
               '-P': (CONF_NFS, 'statd', 'state-directory-path', '$1'),
               '-H': (CONF_NFS, 'statd', 'ha-callout', '$1'),
+              '-L': (CONF_NFS, 'statd', 'no-notify', '1'),
               '--outgoing-port': (CONF_NFS, 'statd', 'outgoing-port', '$1'),
               '--port': (CONF_NFS, 'statd', 'port', '$1'),
               '--name': (CONF_NFS, 'statd', 'name', '$1'),
@@ -99,6 +100,7 @@ CONV_STATD = {'-o': (CONF_NFS, 'statd', 'outgoing-port', '$1'),
               '--ha-callout': (CONF_NFS, 'statd', 'ha-callout', '$1'),
               '--nlm-port': (CONF_NFS, 'lockd', 'port', '$1'),
               '--nlm-udp-port': (CONF_NFS, 'lockd', 'udp-port', '$1'),
+              '--no-notify': (CONF_NFS, 'statd', 'no-notify', '1'),
              }
 
 # options for sm-notify found in SMNOTIFYARGS

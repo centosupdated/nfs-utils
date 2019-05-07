@@ -28,6 +28,11 @@ Patch006: nfs-utils-2.3.3-man-tcpwrappers.patch
 Patch007: nfs-utils-2.3.3-junction-update.patch
 Patch008: nfs-utils-2.3.3-gating-tests.patch
 
+#
+# RHEL 8.0-Z
+#
+Patch009: nfs-utils-2.3.3-statd-no-notify.patch
+
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
 Patch102: nfs-utils-1.2.5-idmap-errmsg.patch
@@ -313,6 +318,10 @@ fi
 %{_libdir}/libnfsidmap.so
 
 %changelog
+* Wed Apr  3 2019 Steve Dickson <steved@redhat.com> 2.3.3-14_0
+- Add nfs.conf equivalent for the statd --no-notify cmdline option (1690280)
+- Correct the modes on /etc/nfs.conf after a conversion (bz 1690266)
+
 * Wed Feb 13 2019 Steve Dickson <steved@redhat.com> 2.3.3-14
 - Fix typo in checking for the 65534 uid/gid (bz 1655960)
 
