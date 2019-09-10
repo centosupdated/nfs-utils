@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://linux-nfs.org/
 Version: 2.3.3
-Release: 14%{?dist}.3
+Release: 14%{?dist}.2
 Epoch: 1
 
 # group all 32bit related archs
@@ -33,7 +33,6 @@ Patch008: nfs-utils-2.3.3-gating-tests.patch
 #
 Patch009: nfs-utils-2.3.3-statd-no-notify.patch
 Patch010: nfs-utils-2.3.3-statd-force.patch
-Patch011: nfs-utils-2.3.3-nfsconf-manage-gids.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -320,9 +319,6 @@ fi
 %{_libdir}/libnfsidmap.so
 
 %changelog
-* Mon Aug 26 2019 Steve Dickson <steved@redhat.com> 2.3.3-14_0.3
-- nfs.conf: Fixed manage-gids option typo (bz 1716591)
-
 * Tue Aug 13 2019 Steve Dickson <steved@redhat.com> 2.3.3-14_0.2
 - Add a conversion for new sm-notify force option to sm-notify (bz 1716592)
 
