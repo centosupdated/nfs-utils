@@ -104,12 +104,13 @@ CONV_STATD = {'-o': (CONF_NFS, 'statd', 'outgoing-port', '$1'),
              }
 
 # options for sm-notify found in SMNOTIFYARGS
-OPTS_SMNOTIFY = 'dm:np:v:P:'
+OPTS_SMNOTIFY = 'dm:np:v:P:f'
 CONV_SMNOTIFY = {'-d': (CONF_NFS, 'sm-notify', 'debug', 'all'),
                  '-m': (CONF_NFS, 'sm-notify', 'retry-time', '$1'),
                  '-n': (CONF_NFS, 'sm-notify', 'update-state', '1'),
                  '-p': (CONF_NFS, 'sm-notify', 'outgoing-port', '$1'),
                  '-v': (CONF_NFS, 'sm-notify', 'outgoing-addr', '$1'),
+                 '-f': (CONF_NFS, 'sm-notify', 'force', '1'),
                  '-P': (CONF_NFS, 'statd', 'state-directory-path', '$1'),
                 }
 
