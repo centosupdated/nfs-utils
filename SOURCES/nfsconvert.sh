@@ -36,9 +36,3 @@ fi
 #
 /usr/sbin/nfsconvert
 
-#
-# Make sure the modes are correct
-#
-if [ $? -eq 0 ]; then
-	chmod 644 /etc/nfs.conf
-fi

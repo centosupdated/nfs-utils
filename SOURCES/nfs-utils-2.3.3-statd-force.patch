@@ -1,7 +1,7 @@
 diff -up nfs-utils-2.3.3/nfs.conf.orig nfs-utils-2.3.3/nfs.conf
---- nfs-utils-2.3.3/nfs.conf.orig	2019-08-13 11:10:15.801644147 -0400
-+++ nfs-utils-2.3.3/nfs.conf	2019-08-13 11:10:53.767959268 -0400
-@@ -65,6 +65,7 @@ use-gss-proxy=1
+--- nfs-utils-2.3.3/nfs.conf.orig	2019-03-05 10:30:28.100560625 -0500
++++ nfs-utils-2.3.3/nfs.conf	2019-03-05 10:35:28.702004199 -0500
+@@ -64,6 +64,7 @@ use-gss-proxy=1
  #
  [sm-notify]
  # debug=0
@@ -10,8 +10,8 @@ diff -up nfs-utils-2.3.3/nfs.conf.orig nfs-utils-2.3.3/nfs.conf
  # outgoing-port=
  # outgoing-addr=
 diff -up nfs-utils-2.3.3/utils/statd/sm-notify.c.orig nfs-utils-2.3.3/utils/statd/sm-notify.c
---- nfs-utils-2.3.3/utils/statd/sm-notify.c.orig	2019-08-13 11:10:15.788644039 -0400
-+++ nfs-utils-2.3.3/utils/statd/sm-notify.c	2019-08-13 11:10:53.768959276 -0400
+--- nfs-utils-2.3.3/utils/statd/sm-notify.c.orig	2019-03-05 10:30:28.070560401 -0500
++++ nfs-utils-2.3.3/utils/statd/sm-notify.c	2019-03-05 10:35:28.703004207 -0500
 @@ -49,6 +49,7 @@
  #define NLM_END_GRACE_FILE	"/proc/fs/lockd/nlm_end_grace"
  
