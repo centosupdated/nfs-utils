@@ -104,12 +104,13 @@ CONV_STATD = {'-o': (CONF_NFS, 'statd', 'outgoing-port', '$1'),
              }
 
 # options for sm-notify found in SMNOTIFYARGS
-OPTS_SMNOTIFY = 'dm:np:v:P:'
+OPTS_SMNOTIFY = 'dm:np:v:P:f'
 CONV_SMNOTIFY = {'-d': (CONF_NFS, 'sm-notify', 'debug', 'all'),
                  '-m': (CONF_NFS, 'sm-notify', 'retry-time', '$1'),
                  '-n': (CONF_NFS, 'sm-notify', 'update-state', '1'),
                  '-p': (CONF_NFS, 'sm-notify', 'outgoing-port', '$1'),
                  '-v': (CONF_NFS, 'sm-notify', 'outgoing-addr', '$1'),
+                 '-f': (CONF_NFS, 'sm-notify', 'force', '1'),
                  '-P': (CONF_NFS, 'statd', 'state-directory-path', '$1'),
                 }
 
@@ -151,6 +152,10 @@ GETOPT_MAPS = [('RPCNFSDARGS', OPTS_NFSD, LONG_NFSD, CONV_NFSD),
                ('RPCGSSDARGS', OPTS_GSSD, [], CONV_GSSD),
                ('BLKMAPDARGS', OPTS_BLKMAPD, [], CONV_BLKMAPD),
               ]
+
+# any fixups we need to apply first
+GETOPT_FIXUP = {'RPCNFSDARGS': ('--rdma', '--rdma=nfsrdma'),
+               }
 
 # map for all of the single option values
 VALUE_MAPS = {'LOCKD_TCPPORT': (CONF_NFS, 'lockd', 'port', '$1'),
@@ -206,6 +211,13 @@ def convert_getopt(optname, options, optstring, longopts, conversions):
     optcount = 0
     try:
         args = options.strip('\"').split()
+        if optname in GETOPT_FIXUP:
+            (k, v) = GETOPT_FIXUP[optname]
+            for i, opt in enumerate(args):
+                if opt == k:
+                    args[i] = v
+                elif opt == '--':
+                    break
         optlist, optargs = getopt.gnu_getopt(args, optstring, longopts=longopts)
     except getopt.GetoptError as err:
         eprint(err)

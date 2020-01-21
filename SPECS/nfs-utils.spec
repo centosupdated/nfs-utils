@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://linux-nfs.org/
 Version: 2.3.3
-Release: 14%{?dist}
+Release: 28%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -26,12 +26,29 @@ Patch004: nfs-utils-2.3.3-gssd-usegssproxy.patch
 Patch005: nfs-utils-2.3.3-nfsconf-usegssproxy.patch
 Patch006: nfs-utils-2.3.3-man-tcpwrappers.patch
 Patch007: nfs-utils-2.3.3-junction-update.patch
-Patch008: nfs-utils-2.3.3-gating-tests.patch
 
 #
-# RHEL 8.0-Z
+# RHEL 8.1
 #
-Patch009: nfs-utils-2.3.3-statd-no-notify.patch
+Patch008: nfs-utils-2.3.3-nfsconf-manage-gids.patch
+Patch009: nfs-utils-2.3.3-statd-force.patch
+Patch010: nfs-utils-2.3.3-statd-no-notify.patch
+Patch011: nfs-utils-2.3.3-gssd-verbose.patch
+Patch012: nfs-utils-2.3.3-nfsconf-inplace.patch
+Patch013: nfs-utils-2.3.3-covscan-resource-leaks.patch
+Patch014: nfs-utils-2.3.3-nfsman-typo.patch
+Patch015: nfs-utils-2.3.3-mount-fallback.patch
+Patch016: nfs-utils-2.3.3-mountd-memleak.patch
+Patch017: nfs-utils-2.3.3-lseek-error-handling.patch
+Patch018: nfs-utils-2.3.3-memleak-on-error.patch
+
+#
+# RHEL 8.2
+#
+Patch019: nfs-utils-2.3.3-nfsiostat-err-cnts.patch
+Patch020: nfs-utils-2.3.3-gssd-man-verbose.patch
+Patch021: nfs-utils-2.3.3-nfsconf-rdmaport.patch
+Patch022: nfs-utils-2.3.3-gssd-early-daemon.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -265,7 +282,7 @@ fi
 %dir %attr(700,rpcuser,rpcuser) %{_sharedstatedir}/nfs/statd
 %dir %attr(700,rpcuser,rpcuser) %{_sharedstatedir}/nfs/statd/sm
 %dir %attr(700,rpcuser,rpcuser) %{_sharedstatedir}/nfs/statd/sm.bak
-%ghost %attr(644,rpcuser,rpcuser) %{_statdpath}/state
+%ghost %attr(644,root,root) %{_statdpath}/state
 %config(noreplace) %{_sharedstatedir}/nfs/etab
 %config(noreplace) %{_sharedstatedir}/nfs/rmtab
 %config(noreplace) %{_sysconfdir}/request-key.d/id_resolver.conf
@@ -308,8 +325,6 @@ fi
 %config(noreplace) %{_sysconfdir}/idmapd.conf
 %{_libdir}/libnfsidmap.so.*
 %{_libdir}/libnfsidmap/*.so
-%{_mandir}/man3/nfs4_uid_to_name.*
-%{_mandir}/man5/idmapd.conf.*
 
 %files -n libnfsidmap-devel
 %{_libdir}/pkgconfig/libnfsidmap.pc
@@ -318,9 +333,60 @@ fi
 %{_libdir}/libnfsidmap.so
 
 %changelog
-* Wed Apr  3 2019 Steve Dickson <steved@redhat.com> 2.3.3-14_0
-- Add nfs.conf equivalent for the statd --no-notify cmdline option (1690280)
-- Correct the modes on /etc/nfs.conf after a conversion (bz 1690266)
+* Tue Nov 26 2019 Steve Dickson <steved@redhat.com> 2.3.3-28
+- gssd: daemonize earlier (bz 1762847)
+
+* Mon Nov 11 2019 Steve Dickson <steved@redhat.com> 2.3.3-27
+- More coverity scans updates (bz 1746572)
+- nfsd: Adjust nfs.conf setting/parsing of rdma port (bz 1710532)
+- Add plain --rdma option to nfs.conf convertor (bz 1747295)
+- mountstats: Add per-op error counts to iostat command (bz 1719983)
+- gssd: add configure options verbosity to man page (bz 1749642)
+
+* Wed Sep 18 2019 Steve Dickson <steved@redhat.com> 2.3.3-26
+- Updated coverity scans patch to not do a double free (bz 1752326)
+
+* Mon Aug 19 2019 Steve Dickson <steved@redhat.com> 2.3.3-25
+- Change the owner/group of the state file  (bz 1733445)
+
+* Mon Aug 12 2019 Steve Dickson <steved@redhat.com> 2.3.3-24
+- nfs.man: Fixed small typo in man page (bz 1732877)
+- mount: Report correct error in the fall_back cases (bz 1709963)
+- rpc.mountd: Fix e_hostname and e_uuid leaks (bz 1712202)
+- spec: Remove redundant manpage files (bz 1718738)
+
+* Wed Jul 31 2019 Alice Mitchell <ajmitchell@redhat.com> 2.3.3-23
+- Fix memory leak on error (bz 1440524)
+- Fix error handling on lseek (bz 1733887)
+
+* Thu Jul 18 2019 Alice Mitchell <ajmitchell@redhat.com> 2.3.3-22
+- Revert the forced chmod of nfs.conf as unneccessary (bz 1687496)
+
+* Mon Jul 15 2019 Steve Dickson <steved@redhat.com> 2.3.3-21
+- Gating tests: run tests from tests namespace (bz 1653927)
+
+* Tue Jul  9 2019 Steve Dickson <steved@redhat.com> 2.3.3-20
+- Gating tests: Fix _env data and source it in every test run (bz 1653927)
+
+* Fri May  3 2019 Steve Dickson <steved@redhat.com> 2.3.3-19
+- Removed resource leaks found by coverity scans (bz 1602633)
+
+* Thu Apr 25 2019 Steve Dickson <steved@redhat.com> 2.3.3-18
+- Modify nfs.conf in-place instead of replacing the file (bz 1687496)
+
+* Tue Mar 19 2019 Steve Dickson <steved@redhat.com> 2.3.3-17
+- Moved the gating tests out of a patch and into the top dir (bz 1653927)
+- Move the mode corrections on /etc/nfs.conf to nfsconvert.py (bz 1655880)
+- gssd: add verbosity options to the rpc.gssd man page (bz 1668026)
+
+* Fri Mar  8 2019 Steve Dickson <steved@redhat.com> 2.3.3-16
+- Add a conversion for new sm-notify force option in nfs.conf (bz 1677576)
+- Correct the modes on /etc/nfs.conf after a conversion (bz 1655880)
+
+* Tue Mar  5 2019 Steve Dickson <steved@redhat.com> 2.3.3-15
+- nfs.conf: Fixed manage-gids option typo (bz 1672395)
+- sm-notify: Added -f flag to nfs.conf parsing (bz 1677576)
+- Add nfs.conf equivalent for the statd --no-notify cmdline option (bz 1683714)
 
 * Wed Feb 13 2019 Steve Dickson <steved@redhat.com> 2.3.3-14
 - Fix typo in checking for the 65534 uid/gid (bz 1655960)
