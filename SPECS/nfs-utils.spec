@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://sourceforge.net/projects/nfs
 Version: 1.3.0
-Release: 0.65%{?dist}
+Release: 0.66%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -718,6 +718,9 @@ fi
 /sbin/umount.nfs4
 
 %changelog
+* Mon Aug  5 2019 Steve Dickson <steved@redhat.com> 1.3.0-0.66
+- nfs-utils_env.sh: Removed the hard coded number of nfsds (bz 1736801)
+
 * Thu May 23 2019 Steve Dickson <steved@redhat.com> 1.3.0-0.65
 - Fixed typo of mountd-memleak.patch not being applied (bz 1711210)
 

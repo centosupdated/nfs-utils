@@ -46,8 +46,6 @@ fi
 
 if [ -n "$RPCNFSDCOUNT" ]; then
     nfsds=$RPCNFSDCOUNT
-else
-    nfsds=8
 fi
 
 if [ -n "$RPCNFSDARGS" ]; then
