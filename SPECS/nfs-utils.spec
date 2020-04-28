@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://linux-nfs.org/
 Version: 2.3.3
-Release: 26%{?dist}
+Release: 31%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -39,14 +39,24 @@ Patch013: nfs-utils-2.3.3-covscan-resource-leaks.patch
 Patch014: nfs-utils-2.3.3-nfsman-typo.patch
 Patch015: nfs-utils-2.3.3-mount-fallback.patch
 Patch016: nfs-utils-2.3.3-mountd-memleak.patch
+Patch017: nfs-utils-2.3.3-lseek-error-handling.patch
+Patch018: nfs-utils-2.3.3-memleak-on-error.patch
+
+#
+# RHEL 8.2
+#
+Patch019: nfs-utils-2.3.3-nfsiostat-err-cnts.patch
+Patch020: nfs-utils-2.3.3-gssd-man-verbose.patch
+Patch021: nfs-utils-2.3.3-nfsconf-rdmaport.patch
+Patch022: nfs-utils-2.3.3-gssd-early-daemon.patch
+Patch023: nfs-utils-2.3.3-covscan-rm-deadcode-leaks.patch
+Patch024: nfs-utils-2.3.3-gssd-memoryleak.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
 Patch102: nfs-utils-1.2.5-idmap-errmsg.patch
 Patch103: nfs-utils-2.3.1-systemd-gssproxy-restart.patch
 Patch104: nfs-utils-2.3.1-systemd-svcgssd-removed.patch
-Patch105: nfs-utils-2.3.3-lseek-error-handling.patch
-Patch106: nfs-utils-2.3.3-memleak-on-error.patch
 
 Provides: exportfs    = %{epoch}:%{version}-%{release}
 Provides: nfsstat     = %{epoch}:%{version}-%{release}
@@ -325,6 +335,25 @@ fi
 %{_libdir}/libnfsidmap.so
 
 %changelog
+* Fri Mar 6 2020 Steve Dickson <steved@redhat.com> 2.3.3-31
+- gssd: Closed a memory leak in find_keytab_entry() (bz 1809277)
+
+* Fri Feb  7 2020 Steve Dickson <steved@redhat.com> 2.3.3-30
+- Removed dead code that was flagged by a covscan (bz 1746572)
+
+* Thu Jan 16 2020 Steve Dickson <steved@redhat.com> 2.3.3-29
+- statd: Fix permission denied error path (bz 1776096)
+
+* Tue Nov 26 2019 Steve Dickson <steved@redhat.com> 2.3.3-28
+- gssd: daemonize earlier (bz 1762847)
+
+* Mon Nov 11 2019 Steve Dickson <steved@redhat.com> 2.3.3-27
+- More coverity scans updates (bz 1746572)
+- nfsd: Adjust nfs.conf setting/parsing of rdma port (bz 1710532)
+- Add plain --rdma option to nfs.conf convertor (bz 1747295)
+- mountstats: Add per-op error counts to iostat command (bz 1719983)
+- gssd: add configure options verbosity to man page (bz 1749642)
+
 * Wed Sep 18 2019 Steve Dickson <steved@redhat.com> 2.3.3-26
 - Updated coverity scans patch to not do a double free (bz 1752326)
 
