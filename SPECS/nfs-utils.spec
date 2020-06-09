@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://linux-nfs.org/
 Version: 2.3.3
-Release: 31%{?dist}
+Release: 33%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -52,9 +52,17 @@ Patch022: nfs-utils-2.3.3-gssd-early-daemon.patch
 Patch023: nfs-utils-2.3.3-covscan-rm-deadcode-leaks.patch
 Patch024: nfs-utils-2.3.3-gssd-memoryleak.patch
 
+#
+# RHEL 8.3
+#
+Patch025: nfs-utils-2.3.3-junction-err-fix.patch
+Patch026: nfs-utils-2.3.3-nfsdcld-upstream-update.patch
+Patch027: nfs-utils-2.3.3-nconnect-manpage.patch
+Patch028: nfs-utils-2.3.3-nfsdclddb-rename.patch
+
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
-Patch102: nfs-utils-1.2.5-idmap-errmsg.patch
+Patch102: nfs-utils-2.3.3-idmap-errmsg.patch
 Patch103: nfs-utils-2.3.1-systemd-gssproxy-restart.patch
 Patch104: nfs-utils-2.3.1-systemd-svcgssd-removed.patch
 
@@ -312,6 +320,8 @@ fi
 %{_sbindir}/nfsconf
 %{_sbindir}/nfsref
 %{_sbindir}/nfsconvert
+%{_sbindir}/nfsdclddb
+%{_sbindir}/nfsdcld
 %{_mandir}/*/*
 %{_pkgdir}/*/*
 
@@ -335,6 +345,14 @@ fi
 %{_libdir}/libnfsidmap.so
 
 %changelog
+* Mon May 18 2020 Steve Dickson <steved@redhat.com> 2.3.3-32
+- manpage: Add a description of the 'nconnect' mount option (bz 1761352)
+- nfsdclddb: Redname clddb-tool to nfsdclddb (bz 1836924)
+
+* Wed May 6 2020 Steve Dickson <steved@redhat.com> 2.3.3-32
+- junction: Fixed debug statement (bz 1831829)
+- Userspace support for the latest nfsdcld daemon (bz 1817756)
+
 * Fri Mar 6 2020 Steve Dickson <steved@redhat.com> 2.3.3-31
 - gssd: Closed a memory leak in find_keytab_entry() (bz 1809277)
 
