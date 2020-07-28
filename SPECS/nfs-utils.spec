@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://linux-nfs.org/
 Version: 2.3.3
-Release: 28%{?dist}
+Release: 35%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -49,10 +49,21 @@ Patch019: nfs-utils-2.3.3-nfsiostat-err-cnts.patch
 Patch020: nfs-utils-2.3.3-gssd-man-verbose.patch
 Patch021: nfs-utils-2.3.3-nfsconf-rdmaport.patch
 Patch022: nfs-utils-2.3.3-gssd-early-daemon.patch
+Patch023: nfs-utils-2.3.3-covscan-rm-deadcode-leaks.patch
+Patch024: nfs-utils-2.3.3-gssd-memoryleak.patch
+
+#
+# RHEL 8.3
+#
+Patch025: nfs-utils-2.3.3-junction-err-fix.patch
+Patch026: nfs-utils-2.3.3-nfsdcld-upstream-update.patch
+Patch027: nfs-utils-2.3.3-nconnect-manpage.patch
+Patch028: nfs-utils-2.3.3-nfsdclddb-rename.patch
+Patch029: nfs-utils-2.3.3-nfsclnts-cmd.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
-Patch102: nfs-utils-1.2.5-idmap-errmsg.patch
+Patch102: nfs-utils-2.3.3-idmap-errmsg.patch
 Patch103: nfs-utils-2.3.1-systemd-gssproxy-restart.patch
 Patch104: nfs-utils-2.3.1-systemd-svcgssd-removed.patch
 
@@ -74,7 +85,7 @@ Provides: start-statd = %{epoch}:%{version}-%{release}
 
 License: MIT and GPLv2 and GPLv2+ and BSD
 Requires: rpcbind, sed, gawk, grep
-Requires: kmod, keyutils, quota
+Requires: kmod, keyutils, quota, python3-pyyaml
 BuildRequires: libevent-devel libcap-devel
 BuildRequires: libtirpc-devel libblkid-devel
 BuildRequires: krb5-libs >= 1.4 autoconf >= 2.57 openldap-devel >= 2.2
@@ -310,6 +321,9 @@ fi
 %{_sbindir}/nfsconf
 %{_sbindir}/nfsref
 %{_sbindir}/nfsconvert
+%{_sbindir}/nfsdclddb
+%{_sbindir}/nfsdcld
+%{_sbindir}/nfsdclnts
 %{_mandir}/*/*
 %{_pkgdir}/*/*
 
@@ -333,6 +347,29 @@ fi
 %{_libdir}/libnfsidmap.so
 
 %changelog
+* Wed Jun 10 2020 Steve Dickson <steved@redhat.com> 2.3.3-35
+- Fix dependency problems with nfsdclnts (bz 1841502)
+
+* Tue Jun  9 2020 Steve Dickson <steved@redhat.com> 2.3.3-34
+- New nfsdclnts command added (bz 1841502)
+
+* Mon May 18 2020 Steve Dickson <steved@redhat.com> 2.3.3-33
+- manpage: Add a description of the 'nconnect' mount option (bz 1761352)
+- nfsdclddb: Redname clddb-tool to nfsdclddb (bz 1836924)
+
+* Wed May 6 2020 Steve Dickson <steved@redhat.com> 2.3.3-32
+- junction: Fixed debug statement (bz 1831829)
+- Userspace support for the latest nfsdcld daemon (bz 1817756)
+
+* Fri Mar 6 2020 Steve Dickson <steved@redhat.com> 2.3.3-31
+- gssd: Closed a memory leak in find_keytab_entry() (bz 1809277)
+
+* Fri Feb  7 2020 Steve Dickson <steved@redhat.com> 2.3.3-30
+- Removed dead code that was flagged by a covscan (bz 1746572)
+
+* Thu Jan 16 2020 Steve Dickson <steved@redhat.com> 2.3.3-29
+- statd: Fix permission denied error path (bz 1776096)
+
 * Tue Nov 26 2019 Steve Dickson <steved@redhat.com> 2.3.3-28
 - gssd: daemonize earlier (bz 1762847)
 

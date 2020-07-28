@@ -552,14 +552,6 @@ diff -up nfs-utils-2.3.3/utils/statd/monitor.c.orig nfs-utils-2.3.3/utils/statd/
  	struct sockaddr_in my_addr = {
  		.sin_family		= AF_INET,
  		.sin_addr.s_addr	= htonl(INADDR_LOOPBACK),
-@@ -177,6 +177,7 @@ sm_mon_1_svc(struct mon *argp, struct sv
- 	 * We're committed...ignoring errors.  Let's hope that a malloc()
- 	 * doesn't fail.  (I should probably fix this assumption.)
- 	 */
-+	clnt = NULL;
- 	if (!existing && !(clnt = nlist_new(my_name, mon_name, 0))) {
- 		free(dnsname);
- 		xlog_warn("out of memory");
 @@ -223,6 +224,7 @@ sm_mon_1_svc(struct mon *argp, struct sv
  
  failure:
