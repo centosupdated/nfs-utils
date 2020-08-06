@@ -161,6 +161,10 @@ Patch121: nfs-utils-1.3.0-nfsconf-manage-gids.patch
 Patch122: nfs-utils-1.3.0-smnotify-f-flag.patch
 Patch123: nfs-utils-1.3.0-statd-no-notify.patch
 Patch124: nfs-utils-1.3.0-mountd-memleak.patch
+#
+# RHEL7.8-z
+#
+Patch125: nfs-utils-1.3.0-gssd-memleak.patch
 
 Patch1000: nfs-utils-1.2.1-statdpath-man.patch
 Patch1001: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -466,6 +470,8 @@ This package also contains the mount.nfs and umount.nfs program.
 %patch123 -p1
 # 1711210 - rpc.mountd leaks memory
 %patch124 -p1
+# 1828185 - rpc.gssd uses a lot of memory with krb5 mounts [rhel-7.8.z]
+%patch125 -p1
 
 %patch1000 -p1
 %patch1001 -p1
@@ -718,6 +724,9 @@ fi
 /sbin/umount.nfs4
 
 %changelog
+* Mon Jun 15 2020 Steve Dickson <steved@redhat.com> 1.3.0-0.66_8
+- rpc.gssd: removed a number memory leaks (bz 1828185)
+
 * Mon Aug  5 2019 Steve Dickson <steved@redhat.com> 1.3.0-0.66
 - nfs-utils_env.sh: Removed the hard coded number of nfsds (bz 1736801)
 
