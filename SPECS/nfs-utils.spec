@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://sourceforge.net/projects/nfs
 Version: 1.3.0
-Release: 0.66%{?dist}
+Release: 0.68%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -162,9 +162,12 @@ Patch122: nfs-utils-1.3.0-smnotify-f-flag.patch
 Patch123: nfs-utils-1.3.0-statd-no-notify.patch
 Patch124: nfs-utils-1.3.0-mountd-memleak.patch
 #
-# RHEL7.8-z
+# RHEL7.9
 #
 Patch125: nfs-utils-1.3.0-gssd-memleak.patch
+Patch126: nfs-utils-1.3.0-mount-fallback.patch
+Patch127: nfs-utils-1.3.0-gssd-early-daemon.patch
+Patch128: nfs-utils-1.3.0-rpcgssd-closedir.patch
 
 Patch1000: nfs-utils-1.2.1-statdpath-man.patch
 Patch1001: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -470,8 +473,14 @@ This package also contains the mount.nfs and umount.nfs program.
 %patch123 -p1
 # 1711210 - rpc.mountd leaks memory
 %patch124 -p1
-# 1828185 - rpc.gssd uses a lot of memory with krb5 mounts [rhel-7.8.z]
+# 1807110 - rpc.gssd uses a lot of memory with krb5 mounts 
 %patch125 -p1
+# 1752329 - mount: report correct error in the fall_back cases as mounting...
+%patch126 -p1
+# 1645083 - rpc.gssd crashes when gssproxy is used and the RPCSEC_GSS...
+%patch127 -p1
+# 1167629 - [rpc.gssd] code defect: resource leak...
+%patch128 -p1
 
 %patch1000 -p1
 %patch1001 -p1
@@ -724,8 +733,13 @@ fi
 /sbin/umount.nfs4
 
 %changelog
-* Mon Jun 15 2020 Steve Dickson <steved@redhat.com> 1.3.0-0.66_8
-- rpc.gssd: removed a number memory leaks (bz 1828185)
+* Mon Jun  8 2020 Steve Dickson <steved@redhat.com> 1.3.0-0.68
+- gssd: closed resource leak. (bz 1167629)
+
+* Fri Apr 24 2020 Steve Dickson <steved@redhat.com> 1.3.0-0.67
+- rpc.gssd: removed a number memory leaks (bz 1807110)
+- mount: Report correct error in the fall_back cases (bz 1752329)
+- gssd: daemonize earlier (bz 1645083)
 
 * Mon Aug  5 2019 Steve Dickson <steved@redhat.com> 1.3.0-0.66
 - nfs-utils_env.sh: Removed the hard coded number of nfsds (bz 1736801)
