@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://linux-nfs.org/
 Version: 2.3.3
-Release: 38%{?dist}
+Release: 39%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -62,12 +62,14 @@ Patch028: nfs-utils-2.3.3-nfsdclddb-rename.patch
 Patch029: nfs-utils-2.3.3-nfsclnts-cmd.patch
 
 #
-# RHEL 8.3
+# RHEL 8.4
 #
 Patch030: nfs-utils-2.3.3-exportfs-man-labels.patch
 Patch031: nfs-utils-2.3.3-nfsiostat-div-zero.patch
 Patch032: nfs-utils-2.3.3-nfsiostat-key-error.patch
 Patch033: nfs-utils-2.3.3-nfsdclddb-manpage-rename.patch
+Patch034: nfs-utils-2.3.3-systemd-exportfs-nofail.patch
+Patch035: nfs-utils-2.3.3-exports-manpage-outdated.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -351,6 +353,10 @@ fi
 %{_libdir}/libnfsidmap.so
 
 %changelog
+* Fri Dec 11 2020 08:54:06 AM EST
+- systemd: Ingnore export failures in nfs-server.serivce unit (bz 1894873)
+- exports.man: Remove some outdated verbiage (bz 1769688)
+
 * Thu Dec 10 2020 Steve Dickson <steved@redhat.com> 2.3.3-38
 - exports man page: warn about subdirectory exports (bz 1652437)
 - Don't modify /etc/group on upgrades (bz 1856881)
