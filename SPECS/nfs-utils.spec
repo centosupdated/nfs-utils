@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://linux-nfs.org/
 Version: 2.3.3
-Release: 41%{?dist}
+Release: 42%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -72,6 +72,14 @@ Patch034: nfs-utils-2.3.3-systemd-exportfs-nofail.patch
 Patch035: nfs-utils-2.3.3-exports-manpage-outdated.patch
 Patch036: nfs-utils-2.3.3-gssd-multithread-updates.patch
 Patch037: nfs-utils-2.3.3-mountd-pseudofs.patch
+
+#
+# RHEL 8.5
+#
+Patch038: nfs-utils-2.3.3-gssd-k5identity.patch
+Patch039: nfs-utils-2.3.3-gssd-man-tflag.patch
+Patch040: nfs-utils-2.3.3-exportfs-root.patch
+
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -355,6 +363,11 @@ fi
 %{_libdir}/libnfsidmap.so
 
 %changelog
+* Mon May 10 2021 Steve Dickson <steved@redhat.com> 2.3.3-42
+- gssd: Add options to allow for the use of ~/.k5identity file (bz 1868087)
+- man: Correct gssd(8) description of rpc-timeout and context-timeout (bz 1908232)
+- exportfs: fix unexporting of '/' (bz 1944119)
+
 * Wed Jan 20 2021 Steve Dickson <steved@redhat.com> 2.3.3-41
 - mountd: never root squash on the pseudofs (bz 1804912)
 
