@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://sourceforge.net/projects/nfs
 Version: 1.3.0
-Release: 0.68%{?dist}
+Release: 0.68%{?dist}.1
 Epoch: 1
 
 # group all 32bit related archs
@@ -168,6 +168,10 @@ Patch125: nfs-utils-1.3.0-gssd-memleak.patch
 Patch126: nfs-utils-1.3.0-mount-fallback.patch
 Patch127: nfs-utils-1.3.0-gssd-early-daemon.patch
 Patch128: nfs-utils-1.3.0-rpcgssd-closedir.patch
+#
+# RHEL7.9.z
+#
+Patch129: nfs-utils-1.3.0-exportfs-root.patch
 
 Patch1000: nfs-utils-1.2.1-statdpath-man.patch
 Patch1001: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -481,6 +485,8 @@ This package also contains the mount.nfs and umount.nfs program.
 %patch127 -p1
 # 1167629 - [rpc.gssd] code defect: resource leak...
 %patch128 -p1
+# 1958975 - exportfs: unable to unexport root
+%patch129 -p1
 
 %patch1000 -p1
 %patch1001 -p1
@@ -733,6 +739,9 @@ fi
 /sbin/umount.nfs4
 
 %changelog
+* Wed Jun  9 2020 Steve Dickson <steved@redhat.com> 1.3.0-0.68.1
+- exportfs: fix unexporting of '/' (bz 1958975)
+
 * Mon Jun  8 2020 Steve Dickson <steved@redhat.com> 1.3.0-0.68
 - gssd: closed resource leak. (bz 1167629)
 
