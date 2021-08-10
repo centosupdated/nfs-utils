@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://linux-nfs.org/
 Version: 2.3.3
-Release: 41%{?dist}
+Release: 41%{?dist}.2
 Epoch: 1
 
 # group all 32bit related archs
@@ -72,6 +72,11 @@ Patch034: nfs-utils-2.3.3-systemd-exportfs-nofail.patch
 Patch035: nfs-utils-2.3.3-exports-manpage-outdated.patch
 Patch036: nfs-utils-2.3.3-gssd-multithread-updates.patch
 Patch037: nfs-utils-2.3.3-mountd-pseudofs.patch
+
+#
+# RHEL 8.4-Z
+#
+Patch038: nfs-utils-2.3.3-mount-sloppy.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -355,6 +360,12 @@ fi
 %{_libdir}/libnfsidmap.so
 
 %changelog
+* Wed Jul 28 2021 Steve Dickson <steved@redhat.com> 2.3.3-41_4.2
+- mount.nfs: Fix the sloppy option processing (bz 1982340)
+
+* Wed Jul 14 2021 Steve Dickson <steved@redhat.com> 2.3.3-41_4.1
+- mount.nfs: insert 'sloppy' at beginning of the options (bz 1982340)
+
 * Wed Jan 20 2021 Steve Dickson <steved@redhat.com> 2.3.3-41
 - mountd: never root squash on the pseudofs (bz 1804912)
 
