@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://sourceforge.net/projects/nfs
 Version: 1.3.0
-Release: 0.68%{?dist}.1
+Release: 0.68%{?dist}.2
 Epoch: 1
 
 # group all 32bit related archs
@@ -172,6 +172,7 @@ Patch128: nfs-utils-1.3.0-rpcgssd-closedir.patch
 # RHEL7.9.z
 #
 Patch129: nfs-utils-1.3.0-exportfs-root.patch
+Patch130: nfs-utils-1.3.0-gssd-mutex-updated.patch
 
 Patch1000: nfs-utils-1.2.1-statdpath-man.patch
 Patch1001: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -487,6 +488,7 @@ This package also contains the mount.nfs and umount.nfs program.
 %patch128 -p1
 # 1958975 - exportfs: unable to unexport root
 %patch129 -p1
+%patch130 -p1
 
 %patch1000 -p1
 %patch1001 -p1
@@ -739,6 +741,9 @@ fi
 /sbin/umount.nfs4
 
 %changelog
+* Tue Aug 10 2021 Steve Dickson <steved@redhat.com> 1.3.0-0.68.2
+- gssd: mutex updates (bz 1990981)
+
 * Wed Jun  9 2020 Steve Dickson <steved@redhat.com> 1.3.0-0.68.1
 - exportfs: fix unexporting of '/' (bz 1958975)
 
