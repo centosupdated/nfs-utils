@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://linux-nfs.org/
 Version: 2.3.3
-Release: 41%{?dist}.2
+Release: 41%{?dist}.3
 Epoch: 1
 
 # group all 32bit related archs
@@ -77,6 +77,7 @@ Patch037: nfs-utils-2.3.3-mountd-pseudofs.patch
 # RHEL 8.4-Z
 #
 Patch038: nfs-utils-2.3.3-mount-sloppy.patch
+Patch039: nfs-utils-2.3.3-gssd-home-opt.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -360,6 +361,9 @@ fi
 %{_libdir}/libnfsidmap.so
 
 %changelog
+* Tue Sep  7 2021 Steve Dickson <steved@redhat.com> 2.3.3-41_4.3
+- gssd: Add options allow for the use of $HOME/.k5identity file (bz 1995593)
+
 * Wed Jul 28 2021 Steve Dickson <steved@redhat.com> 2.3.3-41_4.2
 - mount.nfs: Fix the sloppy option processing (bz 1982340)
 
