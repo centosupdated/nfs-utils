@@ -1,6 +1,6 @@
 diff -up nfs-utils-2.3.3/nfs.conf.orig nfs-utils-2.3.3/nfs.conf
---- nfs-utils-2.3.3/nfs.conf.orig	2021-09-07 13:08:02.683442977 -0400
-+++ nfs-utils-2.3.3/nfs.conf	2021-09-07 13:09:33.500797181 -0400
+--- nfs-utils-2.3.3/nfs.conf.orig	2021-04-17 10:49:23.660184527 -0400
++++ nfs-utils-2.3.3/nfs.conf	2021-04-17 11:14:41.482108562 -0400
 @@ -21,6 +21,7 @@ use-gss-proxy=1
  # keytab-file=/etc/krb5.keytab
  # cred-cache-directory=
@@ -10,8 +10,8 @@ diff -up nfs-utils-2.3.3/nfs.conf.orig nfs-utils-2.3.3/nfs.conf
  [lockd]
  # port=0
 diff -up nfs-utils-2.3.3/systemd/nfs.conf.man.orig nfs-utils-2.3.3/systemd/nfs.conf.man
---- nfs-utils-2.3.3/systemd/nfs.conf.man.orig	2021-09-07 13:08:02.723444014 -0400
-+++ nfs-utils-2.3.3/systemd/nfs.conf.man	2021-09-07 13:09:33.500797181 -0400
+--- nfs-utils-2.3.3/systemd/nfs.conf.man.orig	2021-04-17 10:49:23.696185472 -0400
++++ nfs-utils-2.3.3/systemd/nfs.conf.man	2021-04-17 11:14:41.483108588 -0400
 @@ -222,7 +222,8 @@ Recognized values:
  .BR rpc-timeout ,
  .BR keytab-file ,
@@ -23,8 +23,8 @@ diff -up nfs-utils-2.3.3/systemd/nfs.conf.man.orig nfs-utils-2.3.3/systemd/nfs.c
  See
  .BR rpc.gssd (8)
 diff -up nfs-utils-2.3.3/utils/gssd/gssd.c.orig nfs-utils-2.3.3/utils/gssd/gssd.c
---- nfs-utils-2.3.3/utils/gssd/gssd.c.orig	2021-09-07 13:08:02.709443651 -0400
-+++ nfs-utils-2.3.3/utils/gssd/gssd.c	2021-09-07 13:09:33.500797181 -0400
+--- nfs-utils-2.3.3/utils/gssd/gssd.c.orig	2021-04-17 10:49:23.684185157 -0400
++++ nfs-utils-2.3.3/utils/gssd/gssd.c	2021-04-17 11:14:41.483108588 -0400
 @@ -87,6 +87,8 @@ unsigned int  context_timeout = 0;
  unsigned int  rpc_timeout = 5;
  char *preferred_realm = NULL;
@@ -97,8 +97,8 @@ diff -up nfs-utils-2.3.3/utils/gssd/gssd.c.orig nfs-utils-2.3.3/utils/gssd/gssd.
  
  	if (use_gssproxy) {
 diff -up nfs-utils-2.3.3/utils/gssd/gssd.man.orig nfs-utils-2.3.3/utils/gssd/gssd.man
---- nfs-utils-2.3.3/utils/gssd/gssd.man.orig	2021-09-07 13:08:02.670442640 -0400
-+++ nfs-utils-2.3.3/utils/gssd/gssd.man	2021-09-07 13:09:33.500797181 -0400
+--- nfs-utils-2.3.3/utils/gssd/gssd.man.orig	2021-04-17 10:49:23.650184264 -0400
++++ nfs-utils-2.3.3/utils/gssd/gssd.man	2021-04-17 11:14:41.484108615 -0400
 @@ -8,7 +8,7 @@
  rpc.gssd \- RPCSEC_GSS daemon
  .SH SYNOPSIS
