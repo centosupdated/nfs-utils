@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://linux-nfs.org/
 Version: 2.3.3
-Release: 47%{?dist}
+Release: 48%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -88,6 +88,7 @@ Patch045: nfs-utils-2.3.3-gssd-mutex-refcnt.patch
 #
 # RHEL 8.6
 Patch046: nfs-utils-2.3.3-mountd-v4-logging.patch
+Patch047: nfs-utils-2.3.3-gssd-printerr.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -363,6 +364,9 @@ fi
 %{_libdir}/libnfsidmap.so
 
 %changelog
+* Thu Nov 4 2021 Steve Dickson <steved@redhat.com> 2.3.3-48
+- gssd: fix crash in debug message (bz 1988283)
+
 * Tue Nov 2 2021 Steve Dickson <steved@redhat.com> 2.3.3-47
 - Enable logging for NFSv4 mount requests (bz 2004151)
 
