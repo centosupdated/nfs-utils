@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://linux-nfs.org/
 Version: 2.3.3
-Release: 46%{?dist}
+Release: 50%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -85,6 +85,11 @@ Patch043: nfs-utils-2.3.3-gssd-timeout-thread.patch
 Patch044: nfs-utils-2.3.3-gssd-debug-cleanup.patch
 Patch045: nfs-utils-2.3.3-gssd-mutex-refcnt.patch
 
+#
+# RHEL 8.6
+Patch046: nfs-utils-2.3.3-mountd-v4-logging.patch
+Patch047: nfs-utils-2.3.3-gssd-printerr.patch
+Patch048: nfs-utils-2.3.3-mount-ebusy.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -360,6 +365,18 @@ fi
 %{_libdir}/libnfsidmap.so
 
 %changelog
+* Sat Feb 19 2022 Steve Dickson <steved@redhat.com> 2.3.3-50
+- mount.nfs: Fix Typo auto negotiating code. (bz 1946346)
+
+* Mon Feb 14 2022 Steve Dickson <steved@redhat.com> 2.3.3-49
+- mount.nfs Fix error reporting for already mounted shares (bz 1946346)
+
+* Thu Nov 4 2021 Steve Dickson <steved@redhat.com> 2.3.3-48
+- gssd: fix crash in debug message (bz 1988283)
+
+* Tue Nov 2 2021 Steve Dickson <steved@redhat.com> 2.3.3-47
+- Enable logging for NFSv4 mount requests (bz 2004151)
+
 * Wed Jul 28 2021 Steve Dickson <steved@redhat.com> 2.3.3-46
 - mount.nfs: Fix the sloppy option processing (bz 1967883)
 
