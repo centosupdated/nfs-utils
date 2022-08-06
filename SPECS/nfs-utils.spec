@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://linux-nfs.org/
 Version: 2.3.3
-Release: 56%{?dist}
+Release: 57%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -101,6 +101,7 @@ Patch051: nfs-utils-2.3.3-rpcctl.patch
 Patch052: nfs-utils-2.3.3-nfsrahead.patch
 Patch053: nfs-utils-2.3.3-rpcctl-subparser.patch
 Patch054: nfs-utils-2.3.3-rpcctl-posixpath.patch
+Patch055: nfs-utils-2.3.3-systemd-rpcstatd.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -379,6 +380,9 @@ fi
 %{_libdir}/libnfsidmap.so
 
 %changelog
+* Tue Aug  2 2022 Steve Dickson <steved@redhat.com> 2.3.3-57
+- rpc-statd.service: Stop rpcbind and rpc.stat in an exit race (bz 2100395)
+
 * Thu Jun 30 2022 Steve Dickson <steved@redhat.com> 2.3.3-56
 - rpcctl: 'PosixPath' object has no attribute 'readlink' (bz 2087187)
 
