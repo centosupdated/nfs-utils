@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://linux-nfs.org/
 Version: 2.3.3
-Release: 50%{?dist}
+Release: 57%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -87,9 +87,21 @@ Patch045: nfs-utils-2.3.3-gssd-mutex-refcnt.patch
 
 #
 # RHEL 8.6
+#
 Patch046: nfs-utils-2.3.3-mountd-v4-logging.patch
 Patch047: nfs-utils-2.3.3-gssd-printerr.patch
 Patch048: nfs-utils-2.3.3-mount-ebusy.patch
+Patch049: nfs-utils-2.3.3-nfsidmap-debug.patch
+
+#
+# RHEL 8.7
+#
+Patch050: nfs-utils-2.3.3-nfsman-softreval.patch
+Patch051: nfs-utils-2.3.3-rpcctl.patch
+Patch052: nfs-utils-2.3.3-nfsrahead.patch
+Patch053: nfs-utils-2.3.3-rpcctl-subparser.patch
+Patch054: nfs-utils-2.3.3-rpcctl-posixpath.patch
+Patch055: nfs-utils-2.3.3-systemd-rpcstatd.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -342,6 +354,9 @@ fi
 %{_sbindir}/nfsdclddb
 %{_sbindir}/nfsdcld
 %{_sbindir}/nfsdclnts
+%{_sbindir}/rpcctl
+%{_libexecdir}/nfsrahead
+%{_udevrulesdir}/99-nfs.rules
 %{_mandir}/*/*
 %{_pkgdir}/*/*
 
@@ -365,6 +380,27 @@ fi
 %{_libdir}/libnfsidmap.so
 
 %changelog
+* Tue Aug  2 2022 Steve Dickson <steved@redhat.com> 2.3.3-57
+- rpc-statd.service: Stop rpcbind and rpc.stat in an exit race (bz 2100395)
+
+* Thu Jun 30 2022 Steve Dickson <steved@redhat.com> 2.3.3-56
+- rpcctl: 'PosixPath' object has no attribute 'readlink' (bz 2087187)
+
+* Mon Jun 27 2022 Steve Dickson <steved@redhat.com> 2.3.3-55
+- rpcctl: Remove subparser required option as that was added in py3.7 (bz 2087187)
+
+* Tue Jun 14 2022 Steve Dickson <steved@redhat.com> 2.3.3-54
+- Create the nfsrahead command (bz 1946283)
+
+* Tue May 31 2022 Steve Dickson <steved@redhat.com> 2.3.3-53
+- rpcctl: Add a rpcctl.py tool (bz 2087187)
+
+* Tue May 24 2022 Steve Dickson <steved@redhat.com> 2.3.3-52
+- manpage: Add a description of the softreval/nosoftreval (bz 2073476)
+
+* Mon Mar  7 2022 Steve Dickson <steved@redhat.com> 2.3.3-51
+- libnfsidmap: Turn off default verbosity (bz 2057612)
+
 * Sat Feb 19 2022 Steve Dickson <steved@redhat.com> 2.3.3-50
 - mount.nfs: Fix Typo auto negotiating code. (bz 1946346)
 
