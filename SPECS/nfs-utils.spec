@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://linux-nfs.org/
 Version: 2.5.4
-Release: 10%{?dist}
+Release: 15%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -24,6 +24,16 @@ Patch004: nfs-utils-2.5.4-mount-nov2.patch
 Patch005: nfs-utils-2.5.4-gssd-debug-msg.patch
 Patch006: nfs-utils-2.5.4-rpcctl.patch
 
+#
+# RHEL9.1
+#
+Patch007: nfs-utils-2.5.4-nfsman-maxconnect.patch
+Patch008: nfs-utils-2.5.4-rpcpipefs-warn.patch
+Patch009: nfs-utils-2.5.4-rpcidmapd-return.patch
+Patch010: nfs-utils-2.5.4-mount-ebusy.patch
+Patch011: nfs-utils-2.5.4-rpcctl-xprt.patch
+Patch012: nfs-utils-2.5.4-systemd-rpcstatd.patch
+
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
 Patch102: nfs-utils-1.2.5-idmap-errmsg.patch
@@ -36,7 +46,7 @@ Provides: exportfs    = %{epoch}:%{version}-%{release}
 Provides: nfsstat     = %{epoch}:%{version}-%{release}
 Provides: showmount   = %{epoch}:%{version}-%{release}
 Provides: rpcdebug    = %{epoch}:%{version}-%{release}
-Provides: rpcclt      = %{epoch}:%{version}-%{release}
+Provides: rpcctl      = %{epoch}:%{version}-%{release}
 Provides: rpc.idmapd  = %{epoch}:%{version}-%{release}
 Provides: rpc.mountd  = %{epoch}:%{version}-%{release}
 Provides: rpc.nfsd    = %{epoch}:%{version}-%{release}
@@ -101,7 +111,7 @@ Show NFS client Statistics
 %package -n nfsv4-client-utils
 Summary: NFSv4 utilities for supporting client
 Provides: rpc.gssd    = %{epoch}:%{version}-%{release}
-Provides: rpcclt      = %{epoch}:%{version}-%{release}
+Provides: rpcctl      = %{epoch}:%{version}-%{release}
 Provides: mount.nfs   = %{epoch}:%{version}-%{release}
 Provides: mount.nfs4  = %{epoch}:%{version}-%{release}
 Provides: umount.nfs  = %{epoch}:%{version}-%{release}
@@ -279,9 +289,6 @@ fi
 if [ $1 -eq 0 ]; then
 	%systemd_preun nfs-client.target
 	%systemd_preun nfs-server.service
-
-    rm -rf /var/lib/nfs/statd
-    rm -rf /var/lib/nfs/v4recovery
 fi
 
 %preun -n nfsv4-client-utils
@@ -300,6 +307,11 @@ fi
 %systemd_postun_with_restart  nfs-client.target
 
 /bin/systemctl --system daemon-reload >/dev/null 2>&1 || :
+
+if [ $1 -eq 0 ] ; then
+    rm -rf /var/lib/nfs/statd
+    rm -rf /var/lib/nfs/v4recovery
+fi
 
 %triggerin -- nfs-utils > 1:2.1.1-3
 /bin/systemctl try-restart gssproxy || :
@@ -454,6 +466,26 @@ fi
 %{_mandir}/*/nfsiostat.8.gz
 
 %changelog
+* Thu Aug 18 2022 Steve Dickson <steved@redhat.com> 2.5.4-15
+- Fix uninstall warnings (bz 2048023)
+- rpc-statd.service: Stop rpcbind and rpc.stat in an exit race (bz 2112941)
+
+* Mon Aug  1 2022 Steve Dickson <steved@redhat.com> 2.5.4-14
+- Fix the typo of dependency tag "Provides: rpcclt" (bz 2104406)
+
+* Thu Jul 28 2022 Steve Dickson <steved@redhat.com> 2.5.4-13
+- mount.nfs: Fix Typo auto negotiating code. (bz 2054300)
+
+* Fri Jul 22 2022 Steve Dickson <steved@redhat.com> 2.5.4-12
+- idmapd: Fix error status when nfs-idmapd exits (bz 2001764)
+- mount.nfs Fix error reporting for already mounted shares (bz 2054300)
+- rpcctl - fix failure when setting xprt offline and online (bz 2081934)
+- rpc-pipefs-generator: allocate enough space (bz 2109420)
+
+* Sat Jul 16 2022 Steve Dickson <steved@redhat.com> 2.5.4-11
+- nfs.man: adding new mount option max_connect (bz 2106848)
+- systemd: Fix format-overflow warning (bz 2106896)
+
 * Mon Feb 28 2022 Steve Dickson <steved@redhat.com> 2.5.4-10
 - Added the rpcctl command (bz 2059245)
 
