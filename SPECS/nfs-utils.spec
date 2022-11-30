@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://linux-nfs.org/
 Version: 2.3.3
-Release: 57%{?dist}
+Release: 58%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -102,6 +102,11 @@ Patch052: nfs-utils-2.3.3-nfsrahead.patch
 Patch053: nfs-utils-2.3.3-rpcctl-subparser.patch
 Patch054: nfs-utils-2.3.3-rpcctl-posixpath.patch
 Patch055: nfs-utils-2.3.3-systemd-rpcstatd.patch
+
+#
+# rhel 8.8
+#
+Patch056: nfs-utils-2.3.3-mountd-v4clnts.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -380,6 +385,9 @@ fi
 %{_libdir}/libnfsidmap.so
 
 %changelog
+* Mon Sep 26 2022 Steve Dickson <steved@redhat.com> 2.3.3-58
+- mountd: Check 'nfsd/clients' directory presence (bz 2123073)
+
 * Tue Aug  2 2022 Steve Dickson <steved@redhat.com> 2.3.3-57
 - rpc-statd.service: Stop rpcbind and rpc.stat in an exit race (bz 2100395)
 
