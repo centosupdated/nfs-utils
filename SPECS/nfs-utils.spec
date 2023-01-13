@@ -2,7 +2,7 @@ Summary: NFS utilities and supporting clients and daemons for the kernel NFS ser
 Name: nfs-utils
 URL: http://linux-nfs.org/
 Version: 2.3.3
-Release: 58%{?dist}
+Release: 59%{?dist}
 Epoch: 1
 
 # group all 32bit related archs
@@ -107,6 +107,7 @@ Patch055: nfs-utils-2.3.3-systemd-rpcstatd.patch
 # rhel 8.8
 #
 Patch056: nfs-utils-2.3.3-mountd-v4clnts.patch
+Patch057: nfs-utils-2.3.3-covscan-return-value.patch
 
 Patch100: nfs-utils-1.2.1-statdpath-man.patch
 Patch101: nfs-utils-1.2.1-exp-subtree-warn-off.patch
@@ -385,6 +386,10 @@ fi
 %{_libdir}/libnfsidmap.so
 
 %changelog
+* Thu Jan 12 2023 Steve Dickson <steved@redhat.com> 2.3.3-59
+- Covscan Scan: Wrong Check of Return Value (bz 2151966)
+- Covscan Scan: Clang (experimental) (bz 2151971)
+
 * Mon Sep 26 2022 Steve Dickson <steved@redhat.com> 2.3.3-58
 - mountd: Check 'nfsd/clients' directory presence (bz 2123073)
 
